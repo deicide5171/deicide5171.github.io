@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>"에이전트가 코드 작업을 처음부터 끝까지 알아서 끝내게 해주세요" — Cursor Origin이 묻는 Git 호스팅 결합 설계</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">"에이전트가 코드 작업을 처음부터 끝까지 알아서 끝내게 해주세요" — Cursor Origin이 묻는 Git 호스팅 결합 설계</div>
+<p style="font-size:14px; color:#999;">AI</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — Cursor가 자체 Git 호스팅 플랫폼 Origin을 내놓으며 에디터·에이전트·SCM을 한 제품으로 묶었습니다. 이 수직 통합이 에이전트 왕복을 어떻게 줄이고, 코드 정본을 어디에 둘지의 책임을 어떻게 새로 지우는지 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 판단이 필요한가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"클라우드 에이전트한테 티켓 하나 던지면, 브랜치 따고 커밋하고 PR 열고 리뷰 코멘트까지 알아서 받아 처리하게 해주세요." 이 요구는 더 이상 특이한 주문이 아닙니다. 그런데 막상 구현하려면 에이전트가 GitHub API를 호출해 브랜치를 만들고, PR을 열고, 체크 상태를 폴링하고, 리뷰 코멘트를 다시 읽어 수정하는 긴 왕복을 전부 조율해야 합니다. 이 왕복 하나하나가 외부 API 호출이고, 권한 모델이 다르고, 레이트리밋이 다릅니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">Cursor가 내놓은 Origin은 이 마찰을 다른 방식으로 없앱니다 — <b>SCM(소스 코드 관리) 자체를 에디터·에이전트와 같은 제품 안으로 끌어들인 것</b>입니다. Git 호환 저장소에 PR, 브랜치 보호, 스택 PR(Graphite 인수로 얻은 기능)까지 얹어, Cloud Agent가 저장소를 만들고 클론하고 브랜치를 끊고 커밋·푸시·PR 오픈까지 하나의 내부 API 호출로 끝내게 했습니다. 왕복이 외부 API 호출이 아니라 같은 플랫폼 내부 함수 호출이 되는 순간, 지연시간과 실패 지점이 함께 줄어듭니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">문제는 이 설계가 단순한 기능 추가로만 보이지 않는다는 점입니다. 지금까지 다룬 벤더 결합 이슈들(모델 교체, Skill 포맷, MCP 플러그인)은 전부 에이전트가 "무엇을 호출하는가"의 층위였습니다. Origin은 그보다 한 단계 아래, <b>코드의 정본(source of truth)이 어디에 있는가</b>를 건드립니다. API 키를 바꾸는 것보다 훨씬 되돌리기 어려운 결정입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-11-29-cursor-origin-agent-native-scm-coupling-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">기존 구조에서는 에디터·에이전트 런타임과 SCM(GitHub)이 서로 다른 벤더의 제품이고, 그 사이를 OAuth 토큰과 REST/GraphQL API가 잇습니다. 에이전트가 브랜치를 따든 PR을 열든 전부 공개된 API 계약을 통하고, 이 계약은 Cursor가 아니어도 Copilot이든 직접 짠 스크립트든 동일하게 쓸 수 있습니다. 코드의 정본과 그 위에서 도는 CI, 브랜치 보호 규칙, 접근 권한은 GitHub라는 독립된 시스템에 남아 있습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">Origin을 쓰면 이 경계가 지워집니다. 저장소 자체가 Cursor 플랫폼 안에 있고, 에이전트가 저장소를 조작하는 경로가 공개 API가 아니라 내부 구현이 됩니다. 전체 시스템 그림에서 보면, "에디터 → 에이전트 → SCM"이라는 세 개의 독립된 블록이 <b>한 벤더가 수직으로 묶은 블록</b>으로 바뀌는 것입니다. 이 수직 통합이 왕복을 줄이는 대가로, 조직의 코드 정본을 어느 플랫폼에 둘지 결정하는 책임을 지게 됩니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">구조</th><th style="border:1px solid #ddd; padding:8px;">에이전트 왕복 효율</th><th style="border:1px solid #ddd; padding:8px;">코드 정본 이동 가능성</th><th style="border:1px solid #ddd; padding:8px;">언제 쓰면 안 되는가</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">GitHub + Cursor를 클라이언트로</td><td style="border:1px solid #ddd; padding:8px;">외부 API 왕복(지연 존재)</td><td style="border:1px solid #ddd; padding:8px;">매우 높음(표준 Git)</td><td style="border:1px solid #ddd; padding:8px;">멀티 벤더 에이전트를 같이 쓸 때</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">Origin으로 완전 이전</td><td style="border:1px solid #ddd; padding:8px;">내부 호출(왕복 최소)</td><td style="border:1px solid #ddd; padding:8px;">낮음(네이티브 기능 의존도 비례)</td><td style="border:1px solid #ddd; padding:8px;">CI/CD가 GitHub Actions에 깊이 엮여 있을 때</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">GitHub 유지 + Origin 부분 동기화</td><td style="border:1px solid #ddd; padding:8px;">혼합</td><td style="border:1px solid #ddd; padding:8px;">중간(설정만 걷어내면 복귀)</td><td style="border:1px solid #ddd; padding:8px;">팀 전체가 저장소 전략에 합의 못 했을 때</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">표에서 가장 중요한 줄은 "코드 정본 이동 가능성"입니다. GitHub는 표준 Git 프로토콜 위에 얹힌 서비스라 다른 호스팅으로 옮기는 비용이 낮습니다. Origin은 아직 베타 단계이고 스택 PR 같은 핵심 기능이 Origin 네이티브 저장소에서만 동작하며, 네이티브 CI/CD가 없어 외부 빌드 서비스에 의존합니다. 즉 "에이전트가 더 빨리 일하게" 만드는 대가로 조직의 소스 코드 정본을 상대적으로 어린 스타트업 제품 하나에 거는 셈입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 지금 에이전트가 PR을 열 때까지 걸리는 왕복 횟수와 실패 지점을 먼저 측정합니다. 체감 마찰이 크지 않다면 SCM을 옮길 이유가 약합니다. 2) 핵심 서비스가 아닌 사이드 프로젝트 레포 하나로 먼저 PoC를 돌립니다. 3) 스택 PR·Automations처럼 Origin 네이티브 기능에 실제로 의존하게 되는 지점을 표로 남깁니다. 4) 기존 GitHub Actions를 Origin의 외부 CI 연동으로 옮겼을 때 빌드 시간·캐시 적중률 변화를 비교합니다. 5) "GitHub를 정본으로 두고 Origin은 동기화만" 모드로 일정 기간 운영해본 뒤 완전 이전 여부를 결정합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — Origin은 아직 베타이고 네이티브 CI/CD가 없습니다. 핵심 레포 전체 이전이 아니라 부분 PoC와 동기화 모드로 먼저 결합도를 측정하는 것이 안전합니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">#AI에이전트 #코딩에이전트 #git호스팅 #벤더결합 #scm아키텍처</p>
+
+</body>
+</html>

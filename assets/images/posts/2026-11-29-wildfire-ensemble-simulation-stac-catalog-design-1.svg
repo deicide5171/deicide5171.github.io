@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect x="0" y="0" width="800" height="450" fill="#ffffff"/>
+
+  <text x="200" y="28" text-anchor="middle" font-size="14" font-weight="bold" fill="#444">파일 경로 규칙</text>
+  <text x="600" y="28" text-anchor="middle" font-size="14" font-weight="bold" fill="#444">STAC 카탈로그 (pgSTAC + titiler)</text>
+  <line x1="400" y1="15" x2="400" y2="430" stroke="#ccc" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+  <!-- Left -->
+  <rect x="60" y="50" width="280" height="46" rx="8" fill="#eef3ff" stroke="#3b6fd6" stroke-width="2"/>
+  <text x="200" y="78" text-anchor="middle" font-size="12" font-weight="bold" fill="#1f2d50">타일별 216멤버 앙상블 시뮬레이션</text>
+
+  <line x1="200" y1="96" x2="200" y2="130" stroke="#999" stroke-width="1.5" marker-end="url(#arrowgray)"/>
+
+  <rect x="60" y="130" width="280" height="60" rx="8" fill="#fff7e6" stroke="#d8972a" stroke-width="2"/>
+  <text x="200" y="153" text-anchor="middle" font-size="12" font-weight="bold" fill="#5c3d0a">수백~수천 장의 COG</text>
+  <text x="200" y="170" text-anchor="middle" font-size="10" fill="#8a5a00">"날짜_타일ID_멤버번호.tif"</text>
+
+  <line x1="200" y1="190" x2="200" y2="225" stroke="#c23b3b" stroke-width="1.5" marker-end="url(#arrowred)"/>
+  <text x="280" y="212" text-anchor="middle" font-size="10" fill="#7a1f1f">하드코딩 패턴 탐색</text>
+
+  <rect x="60" y="225" width="280" height="60" rx="8" fill="#fdecec" stroke="#c23b3b" stroke-width="2"/>
+  <text x="200" y="248" text-anchor="middle" font-size="12" font-weight="bold" fill="#7a1f1f">커스텀 스크립트</text>
+  <text x="200" y="265" text-anchor="middle" font-size="10" fill="#7a1f1f">메타데이터는 파일명에만 존재</text>
+
+  <rect x="60" y="310" width="280" height="50" rx="8" fill="#f4f4f4" stroke="#777" stroke-width="2"/>
+  <text x="200" y="332" text-anchor="middle" font-size="11" fill="#333">새 질의가 올 때마다</text>
+  <text x="200" y="348" text-anchor="middle" font-size="11" fill="#333">파일 시스템 순회 스크립트 재작성</text>
+
+  <!-- Right -->
+  <rect x="440" y="50" width="300" height="46" rx="8" fill="#eef3ff" stroke="#3b6fd6" stroke-width="2"/>
+  <text x="590" y="78" text-anchor="middle" font-size="12" font-weight="bold" fill="#1f2d50">타일별 216멤버 앙상블 시뮬레이션</text>
+
+  <line x1="590" y1="96" x2="590" y2="130" stroke="#999" stroke-width="1.5" marker-end="url(#arrowgray)"/>
+
+  <rect x="440" y="130" width="300" height="60" rx="8" fill="#fff7e6" stroke="#d8972a" stroke-width="2"/>
+  <text x="590" y="153" text-anchor="middle" font-size="12" font-weight="bold" fill="#5c3d0a">COG + STAC Item 등록</text>
+  <text x="590" y="170" text-anchor="middle" font-size="10" fill="#8a5a00">bbox · datetime · ensemble_member · confidence</text>
+
+  <line x1="590" y1="190" x2="590" y2="225" stroke="#2e9e5b" stroke-width="1.5" marker-end="url(#arrowgreen)"/>
+
+  <rect x="440" y="225" width="300" height="60" rx="8" fill="#e8f7ee" stroke="#2e9e5b" stroke-width="2"/>
+  <text x="590" y="248" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d6b3d">pgSTAC 카탈로그 (검색 인덱스)</text>
+  <text x="590" y="265" text-anchor="middle" font-size="10" fill="#1d6b3d">표준 쿼리로 bbox·시간·속성 조합 검색</text>
+
+  <line x1="590" y1="285" x2="590" y2="310" stroke="#2e9e5b" stroke-width="1.5" marker-end="url(#arrowgreen)"/>
+
+  <rect x="440" y="310" width="300" height="50" rx="8" fill="#f4f4f4" stroke="#777" stroke-width="2"/>
+  <text x="590" y="332" text-anchor="middle" font-size="11" fill="#333">titiler-pgstac이 동적으로 타일 생성</text>
+  <text x="590" y="348" text-anchor="middle" font-size="11" fill="#333">지도에 바로 서빙</text>
+
+  <!-- Bottom note -->
+  <rect x="230" y="390" width="340" height="45" rx="6" fill="#fff7e6" stroke="#d8972a" stroke-width="1.5"/>
+  <text x="400" y="408" text-anchor="middle" font-size="11" font-weight="bold" fill="#5c3d0a">판단 기준</text>
+  <text x="400" y="423" text-anchor="middle" font-size="10" fill="#5c3d0a">결과물을 반복 조회·재질의해야 하는가</text>
+
+  <defs>
+    <marker id="arrowgray" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#999"/>
+    </marker>
+    <marker id="arrowred" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#c23b3b"/>
+    </marker>
+    <marker id="arrowgreen" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#2e9e5b"/>
+    </marker>
+  </defs>
+</svg>
