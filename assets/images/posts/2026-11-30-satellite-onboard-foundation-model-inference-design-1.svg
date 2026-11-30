@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect x="0" y="0" width="800" height="450" fill="#ffffff"/>
+
+  <text x="200" y="28" text-anchor="middle" font-size="14" font-weight="bold" fill="#444">지상 중심 파이프라인</text>
+  <text x="600" y="28" text-anchor="middle" font-size="14" font-weight="bold" fill="#444">궤도 온보드 추론 파이프라인</text>
+  <line x1="400" y1="15" x2="400" y2="430" stroke="#ccc" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+  <!-- Left: ground-centric -->
+  <rect x="60" y="50" width="120" height="44" rx="8" fill="#eef3ff" stroke="#3b6fd6" stroke-width="2"/>
+  <text x="120" y="76" text-anchor="middle" font-size="11" font-weight="bold" fill="#1f2d50">센서 촬영</text>
+
+  <line x1="120" y1="94" x2="120" y2="125" stroke="#999" stroke-width="1.5" marker-end="url(#arrowgray)"/>
+
+  <rect x="60" y="130" width="120" height="44" rx="8" fill="#f4f4f4" stroke="#777" stroke-width="2"/>
+  <text x="120" y="156" text-anchor="middle" font-size="11" fill="#333">위성 저장</text>
+
+  <line x1="120" y1="174" x2="120" y2="205" stroke="#c23b3b" stroke-width="1.5" marker-end="url(#arrowred)"/>
+  <text x="195" y="195" text-anchor="middle" font-size="9" fill="#7a1f1f">가시 윈도우 대기</text>
+
+  <rect x="60" y="210" width="120" height="44" rx="8" fill="#fdecec" stroke="#c23b3b" stroke-width="2"/>
+  <text x="120" y="236" text-anchor="middle" font-size="11" font-weight="bold" fill="#7a1f1f">다운링크(원본 전체)</text>
+
+  <line x1="120" y1="254" x2="120" y2="285" stroke="#999" stroke-width="1.5" marker-end="url(#arrowgray)"/>
+
+  <rect x="60" y="290" width="120" height="44" rx="8" fill="#eef3ff" stroke="#3b6fd6" stroke-width="2"/>
+  <text x="120" y="316" text-anchor="middle" font-size="11" font-weight="bold" fill="#1f2d50">지상 추론 서버</text>
+
+  <line x1="120" y1="334" x2="120" y2="365" stroke="#999" stroke-width="1.5" marker-end="url(#arrowgray)"/>
+
+  <rect x="60" y="370" width="120" height="44" rx="8" fill="#f4f4f4" stroke="#777" stroke-width="2"/>
+  <text x="120" y="396" text-anchor="middle" font-size="11" fill="#333">지도·알림 서비스</text>
+
+  <!-- Right: onboard -->
+  <rect x="460" y="50" width="120" height="44" rx="8" fill="#eef3ff" stroke="#3b6fd6" stroke-width="2"/>
+  <text x="520" y="76" text-anchor="middle" font-size="11" font-weight="bold" fill="#1f2d50">센서 촬영</text>
+
+  <line x1="520" y1="94" x2="520" y2="125" stroke="#2e9e5b" stroke-width="1.5" marker-end="url(#arrowgreen)"/>
+  <text x="620" y="115" text-anchor="middle" font-size="9" fill="#1d6b3d">즉시 처리</text>
+
+  <rect x="440" y="130" width="160" height="54" rx="8" fill="#e8f7ee" stroke="#2e9e5b" stroke-width="2"/>
+  <text x="520" y="152" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d6b3d">궤도 온보드 추론</text>
+  <text x="520" y="168" text-anchor="middle" font-size="9" fill="#1d6b3d">백본 고정 + 경량 디코더</text>
+
+  <line x1="520" y1="184" x2="520" y2="215" stroke="#2e9e5b" stroke-width="1.5" marker-end="url(#arrowgreen)"/>
+  <text x="625" y="205" text-anchor="middle" font-size="9" fill="#1d6b3d">결과(소량 메타데이터)만</text>
+
+  <rect x="460" y="220" width="120" height="44" rx="8" fill="#eef3ff" stroke="#3b6fd6" stroke-width="2"/>
+  <text x="520" y="246" text-anchor="middle" font-size="11" font-weight="bold" fill="#1f2d50">다운링크(결과만)</text>
+
+  <line x1="520" y1="264" x2="520" y2="295" stroke="#999" stroke-width="1.5" marker-end="url(#arrowgray)"/>
+
+  <rect x="460" y="300" width="120" height="44" rx="8" fill="#f4f4f4" stroke="#777" stroke-width="2"/>
+  <text x="520" y="326" text-anchor="middle" font-size="11" fill="#333">지도·알림 서비스</text>
+
+  <line x1="580" y1="242" x2="700" y2="242" stroke="#d8972a" stroke-width="1.5" stroke-dasharray="3 2" marker-end="url(#arroworange)"/>
+  <rect x="640" y="270" width="140" height="60" rx="8" fill="#fff7e6" stroke="#d8972a" stroke-width="2"/>
+  <text x="710" y="292" text-anchor="middle" font-size="10" font-weight="bold" fill="#5c3d0a">임계값 초과 시</text>
+  <text x="710" y="308" text-anchor="middle" font-size="9" fill="#5c3d0a">해당 구간 원본만</text>
+  <text x="710" y="322" text-anchor="middle" font-size="9" fill="#5c3d0a">선택적 다운링크 요청</text>
+
+  <rect x="200" y="365" width="400" height="55" rx="8" fill="#f4f4f4" stroke="#777" stroke-width="1.5"/>
+  <text x="400" y="387" text-anchor="middle" font-size="11" font-weight="bold" fill="#333">온보드는 1차 스크리닝, 2차 정밀 분석은 여전히 지상 트리거 기반</text>
+  <text x="400" y="403" text-anchor="middle" font-size="10" fill="#333">경량 디코더의 오탐·누락을 최종 판정으로 쓰지 않는다</text>
+
+  <defs>
+    <marker id="arrowred" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#c23b3b"/>
+    </marker>
+    <marker id="arrowgreen" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#2e9e5b"/>
+    </marker>
+    <marker id="arrowgray" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#777"/>
+    </marker>
+    <marker id="arroworange" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#d8972a"/>
+    </marker>
+  </defs>
+</svg>

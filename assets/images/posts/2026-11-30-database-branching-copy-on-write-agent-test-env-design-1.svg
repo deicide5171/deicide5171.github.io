@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect x="0" y="0" width="800" height="450" fill="#ffffff"/>
+
+  <text x="400" y="26" text-anchor="middle" font-size="14" font-weight="bold" fill="#444">Copy-on-Write 브랜칭 — 프로덕션에서 에이전트별 테스트 환경으로</text>
+
+  <!-- production -->
+  <rect x="320" y="50" width="160" height="50" rx="8" fill="#eef3ff" stroke="#3b6fd6" stroke-width="2"/>
+  <text x="400" y="72" text-anchor="middle" font-size="12" font-weight="bold" fill="#1f2d50">프로덕션 DB</text>
+  <text x="400" y="88" text-anchor="middle" font-size="10" fill="#1f2d50">(부모 브랜치)</text>
+
+  <line x1="400" y1="100" x2="400" y2="135" stroke="#2e9e5b" stroke-width="1.5" marker-end="url(#arrowgreen)"/>
+  <text x="520" y="122" text-anchor="middle" font-size="10" fill="#1d6b3d">CoW 브랜치 생성(초 단위, 포인터만)</text>
+
+  <!-- masking gate -->
+  <rect x="280" y="140" width="240" height="50" rx="8" fill="#fff7e6" stroke="#d8972a" stroke-width="2"/>
+  <text x="400" y="162" text-anchor="middle" font-size="12" font-weight="bold" fill="#5c3d0a">마스킹·익명화 게이트</text>
+  <text x="400" y="178" text-anchor="middle" font-size="10" fill="#5c3d0a">이 단계를 건너뛰고 연결되는 경로 없음</text>
+
+  <line x1="330" y1="190" x2="200" y2="230" stroke="#999" stroke-width="1.5" marker-end="url(#arrowgray)"/>
+  <line x1="470" y1="190" x2="600" y2="230" stroke="#999" stroke-width="1.5" marker-end="url(#arrowgray)"/>
+
+  <!-- agent branches -->
+  <rect x="100" y="235" width="200" height="54" rx="8" fill="#e8f7ee" stroke="#2e9e5b" stroke-width="2"/>
+  <text x="200" y="257" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d6b3d">에이전트 A 브랜치</text>
+  <text x="200" y="273" text-anchor="middle" font-size="9" fill="#1d6b3d">마이그레이션 시도 1·2·3</text>
+
+  <rect x="500" y="235" width="200" height="54" rx="8" fill="#e8f7ee" stroke="#2e9e5b" stroke-width="2"/>
+  <text x="600" y="257" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d6b3d">에이전트 B 브랜치</text>
+  <text x="600" y="273" text-anchor="middle" font-size="9" fill="#1d6b3d">리팩터링 검증</text>
+
+  <line x1="160" y1="289" x2="110" y2="330" stroke="#2e9e5b" stroke-width="1.5" marker-end="url(#arrowgreen)"/>
+  <text x="90" y="315" text-anchor="middle" font-size="9" fill="#1d6b3d">성공</text>
+  <rect x="30" y="335" width="160" height="46" rx="8" fill="#eef3ff" stroke="#3b6fd6" stroke-width="2"/>
+  <text x="110" y="357" text-anchor="middle" font-size="10" font-weight="bold" fill="#1f2d50">검증 후 프로덕션 반영</text>
+
+  <line x1="260" y1="289" x2="300" y2="330" stroke="#c23b3b" stroke-width="1.5" marker-end="url(#arrowred)"/>
+  <text x="300" y="315" text-anchor="middle" font-size="9" fill="#7a1f1f">실패</text>
+  <rect x="220" y="335" width="160" height="46" rx="8" fill="#fdecec" stroke="#c23b3b" stroke-width="2"/>
+  <text x="300" y="353" text-anchor="middle" font-size="10" font-weight="bold" fill="#7a1f1f">브랜치 폐기</text>
+  <text x="300" y="368" text-anchor="middle" font-size="9" fill="#7a1f1f">(롤백 스크립트 불필요)</text>
+
+  <rect x="430" y="335" width="160" height="46" rx="8" fill="#f4f4f4" stroke="#777" stroke-width="2"/>
+  <text x="510" y="353" text-anchor="middle" font-size="10" font-weight="bold" fill="#333">만료 정책으로 자동 폐기</text>
+  <text x="510" y="368" text-anchor="middle" font-size="9" fill="#333">(1시간·1일·7일)</text>
+  <line x1="560" y1="289" x2="520" y2="330" stroke="#999" stroke-width="1.5" marker-end="url(#arrowgray)"/>
+
+  <rect x="620" y="335" width="150" height="46" rx="8" fill="#eef3ff" stroke="#3b6fd6" stroke-width="2"/>
+  <text x="695" y="357" text-anchor="middle" font-size="10" font-weight="bold" fill="#1f2d50">검증 후 프로덕션 반영</text>
+  <line x1="650" y1="289" x2="690" y2="330" stroke="#2e9e5b" stroke-width="1.5" marker-end="url(#arrowgreen)"/>
+
+  <rect x="230" y="395" width="340" height="40" rx="6" fill="#fff7e6" stroke="#d8972a" stroke-width="1.5"/>
+  <text x="400" y="420" text-anchor="middle" font-size="10" font-weight="bold" fill="#5c3d0a">브랜칭은 스토리지·컴퓨트 격리만 보장 — 데이터 거버넌스는 별도 설계</text>
+
+  <defs>
+    <marker id="arrowred" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#c23b3b"/>
+    </marker>
+    <marker id="arrowgreen" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#2e9e5b"/>
+    </marker>
+    <marker id="arrowgray" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#777"/>
+    </marker>
+  </defs>
+</svg>
