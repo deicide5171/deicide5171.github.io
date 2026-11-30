@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>"그 행동, 실행하기 전에 다른 눈으로 한 번 더 봐주세요" — 플래너와 격리된 Critic 모델로 에이전트 행동을 검증하는 설계</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">"그 행동, 실행하기 전에 다른 눈으로 한 번 더 봐주세요" — 플래너와 격리된 Critic 모델로 에이전트 행동을 검증하는 설계</div>
+<p style="font-size:14px; color:#999;">AI</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — 프롬프트 인젝션은 모델 하나를 더 똑똑하게 만드는 것으로 막히지 않습니다. 구글 Chrome이 공식화한, 플래너와 완전히 분리된 두 번째 모델이 메타데이터만 보고 각 행동을 검증하는 Critic 패턴의 설계 기준을 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 판단이 필요한가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"에이전트가 웹에서 양식도 채우고 결제까지 대신 하게 해주세요, 대신 이상한 짓은 못 하게 막아주세요." 이 요구를 받으면 흔히 허용 도메인 목록이나 민감 행동 확인창 같은 규칙 기반 가드레일부터 떠올립니다. 그런데 <b>"이 행동이 사용자가 실제로 원한 목표에 부합하는가"</b>라는 판단은 정적 규칙으로 표현되지 않습니다. 페이지 안에 숨은 지시문이 에이전트를 속여 정상 범위 안의 행동처럼 보이는 결제나 전송을 시키면, 허용 목록은 그대로 통과시켜 버립니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">영국 NCSC는 간접 프롬프트 인젝션이 완전히 고쳐지지 않을 수 있다고 못박았습니다. LLM이 지시와 데이터를 구조적으로 구분하지 못하기 때문입니다. 그래서 방어의 무게중심이 '모델을 더 똑똑하게'에서 <b>'애초에 공격 표면을 격리하는 아키텍처'</b>로 옮겨가고 있습니다. 구글이 Chrome의 에이전틱 기능에 넣은 설계가 이 전환을 가장 구체적으로 보여줍니다 — 플래너(행동을 제안하는 에이전트)와는 별도로, 제안된 행동 하나하나를 검토하는 두 번째 모델을 둔 것입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">이 패턴은 브라우저에만 국한되지 않습니다. CRM에 쓰고, 티켓을 닫고, 코드를 실행하는 모든 '행동형' 에이전트가 같은 구조적 문제를 안고 있습니다. 결제·삭제·외부 전송처럼 되돌릴 수 없는 행동을 실행 직전에 한 번 더 검증하는 계층을 어디에, 무엇을 보여주며 둘 것인가가 이 글의 핵심입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">핵심 개념 — Critic은 LLM-as-judge도 룰 엔진도 아닙니다</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;"><b>규칙 기반 가드레일(allow-list)의 한계</b> — "결제 금액 10만원 이하만 허용" 같은 정적 규칙은 구현이 쉽지만, 사용자가 애초에 요청한 것과 다른 상품을 향하는 것처럼 맥락을 봐야 판단되는 공격은 놓칩니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;"><b>LLM-as-judge와의 차이</b> — 기존 LLM-as-judge는 작업이 끝난 뒤 결과물 품질을 채점합니다. 행동 Critic은 작업 도중 각 단계가 실행되기 전에 개입해 거부권(veto)을 행사합니다. 하나는 사후 채점, 하나는 사전 차단입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">Critic 모델의 핵심 설계 원칙은 <b>'무엇을 보여주지 않는가'</b>입니다. 플래너는 웹 페이지 원문, 도구 호출 결과 등 신뢰할 수 없는 콘텐츠를 그대로 받아 판단합니다. 바로 이 콘텐츠가 인젝션의 통로입니다. Critic에게 같은 콘텐츠를 또 보여주면, 플래너를 속인 지시문이 Critic마저 속일 수 있습니다. 그래서 Critic에게는 원문이 아니라 <b>행동 종류·대상 도메인·추출된 파라미터</b> 같은 구조화된 메타데이터만 전달합니다.</p>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">구분</th><th style="border:1px solid #ddd; padding:8px;">판단 시점</th><th style="border:1px solid #ddd; padding:8px;">보는 정보</th><th style="border:1px solid #ddd; padding:8px;">주입 내성</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">규칙 기반 allow-list</td><td style="border:1px solid #ddd; padding:8px;">행동 전</td><td style="border:1px solid #ddd; padding:8px;">구조화된 파라미터만</td><td style="border:1px solid #ddd; padding:8px;">높음(표현력은 낮음)</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">LLM-as-judge</td><td style="border:1px solid #ddd; padding:8px;">작업 완료 후</td><td style="border:1px solid #ddd; padding:8px;">최종 출력 전체</td><td style="border:1px solid #ddd; padding:8px;">낮음(사후라 손실 이미 발생)</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">전체 컨텍스트 2차 LLM 리뷰</td><td style="border:1px solid #ddd; padding:8px;">행동 전</td><td style="border:1px solid #ddd; padding:8px;">플래너와 동일 원문</td><td style="border:1px solid #ddd; padding:8px;">낮음(같은 통로로 오염)</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">메타데이터 전용 Critic</td><td style="border:1px solid #ddd; padding:8px;">행동 전</td><td style="border:1px solid #ddd; padding:8px;">구조화된 행동 메타데이터만</td><td style="border:1px solid #ddd; padding:8px;">높음(원문 격리)</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-11-30-agent-action-critic-isolated-review-design-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">신뢰할 수 없는 입력은 플래너에게만 흘러갑니다. 플래너의 제안은 곧바로 실행계층(Executor)으로 가지 않고 먼저 메타데이터 추출기를 거칩니다. 추출기는 제안된 행동에서 원문을 걷어내고 '행동 종류·대상·파라미터'만 남긴 구조화된 객체를 만듭니다. 이 객체만 Critic에게 전달되고, Critic은 오직 '이 행동이 사용자의 애초 목표에 부합하는가'만 판단해 승인 또는 거부를 내립니다. 승인된 행동만 Executor로 넘어가고, 거부된 행동은 플래너로 되돌아가 재계획하거나 반복 실패 시 사람에게 에스컬레이션됩니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">이 구조에서 가장 중요한 경계선은 추출기 바로 앞입니다. 원문이 이 경계를 넘어가는 순간 격리는 무의미해집니다. 반대로 추출기가 메타데이터를 너무 적게 뽑으면 Critic이 판단할 근거가 없어 형식적인 통과 게이트로 전락합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">방식</th><th style="border:1px solid #ddd; padding:8px;">지연시간</th><th style="border:1px solid #ddd; padding:8px;">주입 내성</th><th style="border:1px solid #ddd; padding:8px;">언제 쓰면 안 되는가</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">allow-list만 사용</td><td style="border:1px solid #ddd; padding:8px;">거의 없음</td><td style="border:1px solid #ddd; padding:8px;">중간</td><td style="border:1px solid #ddd; padding:8px;">결제·삭제처럼 되돌릴 수 없는 행동이 있을 때</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">전체 컨텍스트 2차 LLM 리뷰</td><td style="border:1px solid #ddd; padding:8px;">2배 가까이 증가</td><td style="border:1px solid #ddd; padding:8px;">낮음</td><td style="border:1px solid #ddd; padding:8px;">보여줄 원문 자체가 신뢰 불가능할 때</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">메타데이터 전용 Critic</td><td style="border:1px solid #ddd; padding:8px;">소폭 증가</td><td style="border:1px solid #ddd; padding:8px;">높음</td><td style="border:1px solid #ddd; padding:8px;">모든 행동에 일괄 적용할 때(저위험까지 게이트하면 지연만 커짐)</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">하이브리드(저위험 allow-list + 고위험 Critic)</td><td style="border:1px solid #ddd; padding:8px;">행동별 차등</td><td style="border:1px solid #ddd; padding:8px;">높음(고위험 구간)</td><td style="border:1px solid #ddd; padding:8px;">위험 등급 분류 기준이 아직 없을 때</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">실무에서는 하이브리드로 수렴하는 경우가 많습니다. 모든 클릭에 Critic을 붙이면 체감 지연이 누적되고, 반대로 고위험 행동까지 규칙만으로 거르면 인젝션에 그대로 뚫립니다. 행동을 위험도로 먼저 분류하고, 되돌릴 수 없는 범주에만 Critic 게이트를 붙이는 것이 비용 대비 효과가 가장 높습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 에이전트가 수행 가능한 행동 목록을 먼저 뽑고, '되돌릴 수 없거나 외부로 데이터가 나가는' 행동만 고위험으로 분류합니다. 2) 고위험 행동마다 Critic에게 넘길 메타데이터 스키마를 정의하되, 원문 텍스트나 HTML은 어떤 필드에도 포함시키지 않습니다. 3) 메타데이터 추출기를 플래너와 별도 프로세스·별도 권한으로 분리합니다. 4) Critic이 거부했을 때의 경로(재계획 vs 에스컬레이션)와 임계값을 정합니다. 5) 과거 실행 로그로 Critic의 오탐·누락 비율을 오프라인으로 측정하고 스키마를 반복 보정합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — 모든 행동에 Critic을 붙이면 지연만 커집니다. 되돌릴 수 없는 고위험 행동만 골라 게이트를 거는 하이브리드 설계가 더 합리적입니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">#AI에이전트 #프롬프트인젝션 #critic패턴 #행동검증 #에이전트보안</p>
+
+</body>
+</html>
