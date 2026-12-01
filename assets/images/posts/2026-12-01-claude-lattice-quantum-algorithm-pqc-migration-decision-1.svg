@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="34" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="bold" fill="#1a1a2e">PQC 전환이 실제로 손대야 하는 지점</text>
+
+  <!-- Client -->
+  <rect x="30" y="90" width="130" height="70" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="2"/>
+  <text x="95" y="120" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#1a1a2e">클라이언트</text>
+  <text x="95" y="140" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#555">(브라우저/앱)</text>
+
+  <!-- Hybrid handshake arrow -->
+  <line x1="160" y1="125" x2="290" y2="125" stroke="#4338ca" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="225" y="112" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#4338ca">X25519 + ML-KEM-768</text>
+  <text x="225" y="150" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#999">(하이브리드 키 교환)</text>
+
+  <!-- TLS termination : priority zone -->
+  <rect x="290" y="70" width="190" height="110" rx="8" fill="#fff7f0" stroke="#ea580c" stroke-width="3"/>
+  <text x="385" y="95" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="#9a3412">TLS 종단</text>
+  <text x="385" y="115" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#9a3412">LB / 리버스 프록시</text>
+  <text x="385" y="135" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#9a3412">API 게이트웨이</text>
+  <text x="385" y="160" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#ea580c">① 1순위 적용 지점</text>
+
+  <!-- Crypto agility layer -->
+  <rect x="290" y="210" width="190" height="60" rx="8" fill="#f0f7f4" stroke="#059669" stroke-width="2.5"/>
+  <text x="385" y="235" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#065f46">암호 민첩성 계층</text>
+  <text x="385" y="255" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#065f46">알고리즘 = 설정값 하나</text>
+
+  <line x1="385" y1="180" x2="385" y2="210" stroke="#059669" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Internal services -->
+  <line x1="480" y1="125" x2="600" y2="125" stroke="#888" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="540" y="112" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#888">내부 고전 TLS</text>
+
+  <rect x="600" y="90" width="170" height="70" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+  <text x="685" y="118" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#374151">내부 서비스 간</text>
+  <text x="685" y="138" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#374151">mTLS / JWT 서명</text>
+  <text x="685" y="156" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#9ca3af">② 당장은 보류</text>
+
+  <!-- DB -->
+  <rect x="600" y="210" width="170" height="60" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+  <text x="685" y="235" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#374151">DB 암호화 키</text>
+  <text x="685" y="255" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#9ca3af">② 당장은 보류</text>
+
+  <line x1="480" y1="235" x2="600" y2="235" stroke="#888" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Legend / bottom note -->
+  <rect x="30" y="320" width="740" height="100" rx="8" fill="#fafafa" stroke="#ddd" stroke-width="1"/>
+  <text x="50" y="345" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1a1a2e">판단 순서</text>
+  <text x="50" y="368" font-family="sans-serif" font-size="12.5" fill="#333">1. 외부와 맞닿는 TLS 종단에 하이브리드 키 교환부터 켠다 — 고전 암호 안전성은 그대로 유지.</text>
+  <text x="50" y="390" font-family="sans-serif" font-size="12.5" fill="#333">2. 알고리즘 선택을 코드가 아니라 암호 민첩성 계층(설정/정책)으로 뽑아낸다.</text>
+  <text x="50" y="412" font-family="sans-serif" font-size="12.5" fill="#333">3. 내부 mTLS·서명·저장 암호화는 생태계·규제 신호를 보며 나중에 옮긴다.</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#555"/>
+    </marker>
+  </defs>
+</svg>
