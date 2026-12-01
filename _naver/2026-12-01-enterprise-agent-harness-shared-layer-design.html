@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>"에이전트마다 스킬·훅·보안정책을 팀이 각자 새로 짜고 있어요" — 'harness engineering'이 묻는 조직 전체 에이전트 하네스 설계</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">"에이전트마다 스킬·훅·보안정책을 팀이 각자 새로 짜고 있어요" — 'harness engineering'이 묻는 조직 전체 에이전트 하네스 설계</div>
+<p style="font-size:14px; color:#999;">Dev Strategy</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — 모델을 고르는 경쟁은 끝나가고, 그 주위의 환경을 설계하는 'harness engineering'이 Thoughtworks Technology Radar Vol.35의 핵심 주제로 떠올랐습니다. 팀마다 스킬·훅·보안정책을 따로 짜고 있을 때, 이걸 조직 차원의 공유 자산으로 올릴지 판단하는 기준을 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 판단이 필요한가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"다른 팀도 이미 비슷한 가드레일 훅을 짰던데, 우리도 처음부터 다시 짜야 하나요?" 조직 안에 코딩 에이전트를 쓰는 팀이 서너 개를 넘어서면 이 질문이 반드시 나옵니다. A팀은 민감 파일 접근을 막는 훅을, B팀은 비슷한 목적의 다른 훅을, C팀은 아예 가드레일 없이 에이전트를 돌리고 있습니다. 스킬 파일도 마찬가지입니다. 배포 절차를 설명하는 스킬을 팀마다 따로 써서, 배포 방식이 바뀌면 N곳을 동시에 고쳐야 합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">2026년 11월 공개된 Thoughtworks Technology Radar Vol.35는 이 현상에 'harness engineering'이라는 이름을 붙였습니다. 핵심 주장은 단순합니다 — 더 좋은 모델을 고르는 경쟁은 점점 차별화 요소가 아니게 되고, 승부는 <b>에이전트 주위에 둘러친 환경</b>, 즉 메모리·컨텍스트·피드백 루프·가드레일을 어떻게 설계하느냐로 옮겨간다는 것입니다. 이 환경 전체를 'harness(하네스)'라 부르고, 그 중에서도 레이더가 별도 기법으로 분리해 다룬 것이 <b>enterprise harness</b> — 스킬, 도구·커넥터, 아키텍처 결정 기록(ADR), 훅, 보안정책을 조직 전체가 공유하는 하나의 자산으로 운영하는 설계입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">빌더 입장에서 이건 "어떤 프레임워크를 쓸까"보다 한 단계 위의 질문입니다. 지금 팀마다 따로 짜고 있는 이 설정 뭉치들을 <b>프로젝트 로컬 자산으로 둘지, 조직 차원의 공유 하네스로 승격시킬지</b>를 결정하는 조직 설계 문제이기 때문입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-01-enterprise-agent-harness-shared-layer-design-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">구조를 세 겹으로 나눠 보면 이 결정이 또렷해집니다. 맨 아래는 <b>모델</b> — Claude든 다른 벤더든 API 키 교체 수준으로 바뀔 수 있는 층입니다. 맨 위는 <b>프로젝트별 설정</b> — 이 레포의 빌드 명령, 이 서비스만의 배포 절차처럼 다른 프로젝트에 그대로 옮길 수 없는 층입니다. 그 사이에 끼는 것이 엔터프라이즈 하네스입니다. 민감 데이터 접근을 막는 훅, 결제·삭제 같은 되돌릴 수 없는 행동에 사람 승인을 요구하는 정책, 사내 공통 도구를 감싼 MCP 커넥터, 신입 에이전트도 알아야 할 조직의 아키텍처 결정 기록이 여기 속합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">이 중간 층이 없으면, 보안 정책 하나를 바꿀 때마다 N개 프로젝트의 설정을 각각 찾아 고쳐야 합니다. 반대로 이 층을 너무 두껍게 만들면, 프로젝트마다 다른 배포 절차 같은 것까지 억지로 공통화하려다 오히려 발목을 잡습니다. 결국 설계의 핵심은 "어디까지가 조직 공통이고 어디부터가 프로젝트 고유인가"를 가르는 경계선을 정확히 긋는 것입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">선택지</th><th style="border:1px solid #ddd; padding:8px;">강점</th><th style="border:1px solid #ddd; padding:8px;">약점</th><th style="border:1px solid #ddd; padding:8px;">언제 쓰면 안 되는가</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">프로젝트마다 로컬로 각자 설정</td><td style="border:1px solid #ddd; padding:8px;">즉시 시작, 조정 비용 없음</td><td style="border:1px solid #ddd; padding:8px;">팀이 늘수록 중복·드리프트 누적</td><td style="border:1px solid #ddd; padding:8px;">에이전트 쓰는 팀이 이미 3개 이상인 조직</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">엔터프라이즈 하네스로 전면 중앙화</td><td style="border:1px solid #ddd; padding:8px;">보안정책 일관성, 유지보수 1곳</td><td style="border:1px solid #ddd; padding:8px;">프로젝트별 특수 요구 담을 공간 없음</td><td style="border:1px solid #ddd; padding:8px;">팀마다 보안 요구 수준·도메인이 크게 다른 경우</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">계층형(공통 기반 + 프로젝트 오버라이드)</td><td style="border:1px solid #ddd; padding:8px;">공통 정책 강제, 프로젝트 자율성 보존</td><td style="border:1px solid #ddd; padding:8px;">우선순위 규칙을 따로 설계해야 함</td><td style="border:1px solid #ddd; padding:8px;">오버라이드 관리 담당자를 배정할 수 없는 경우</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">하네스 없이 각자 방치</td><td style="border:1px solid #ddd; padding:8px;">설계 비용 0</td><td style="border:1px solid #ddd; padding:8px;">사고 시 전사 파악 불가</td><td style="border:1px solid #ddd; padding:8px;">되돌릴 수 없는 행동을 에이전트가 수행하는 경우</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">세 번째 계층형이 실무에서 가장 많이 수렴하는 지점이지만, 함정이 있습니다. "공통 기반이 있으니 안전하다"고 안심하고 프로젝트 오버라이드를 무제한으로 허용하면, 결국 첫 번째 선택지(각자 로컬)로 서서히 되돌아갑니다. 오버라이드가 허용되는 범위 자체를 공통 기반 안에서 명시해야 계층형이 계층형으로 남습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 지금 팀마다 중복되는 설정부터 감사합니다. CLAUDE.md·스킬 파일·훅 설정을 팀별로 모아 겹치는 항목을 세고, 겹침이 적으면 아직 하네스를 만들 시점이 아닙니다. 2) 보안정책·훅부터 공통화합니다. 되돌릴 수 없는 행동에 대한 승인 게이트처럼 프로젝트별 커스터마이징 여지가 가장 적은 항목이 가장 먼저 중앙화할 후보입니다. 3) 스킬 카탈로그를 두 번째로 올립니다. 4) ADR은 가장 나중에, 선택적으로 공유합니다. 5) 하네스에 소유자를 지정합니다. 한 번 만들고 끝나는 설정이 아니라 지속적으로 유지보수해야 하는 살아있는 자산입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — 하네스를 플랫폼팀 혼자 설계하면 실패합니다. 프로젝트별 특수 요구를 가장 잘 아는 건 현업 팀이므로, 공통 기반의 경계선은 반드시 현업과 함께 정해야 합니다. 중앙화 자체가 목표가 아니라, 보안·일관성이 필요한 지점을 좁게 정확히 짚는 것이 목표입니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">#하네스엔지니어링 #엔터프라이즈하네스 #에이전트거버넌스 #스킬카탈로그 #조직설계</p>
+
+</body>
+</html>
