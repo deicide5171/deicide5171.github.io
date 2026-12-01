@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>"양자컴퓨터 대비해서 암호화 지금 바꿔주세요" — Claude가 찾은 격자 암호 공격이 그 결정을 바꾸는가</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">"양자컴퓨터 대비해서 암호화 지금 바꿔주세요" — Claude가 찾은 격자 암호 공격이 그 결정을 바꾸는가</div>
+<p style="font-size:14px; color:#999;">AI</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — Anthropic이 공개한 Claude의 격자 암호 공격용 양자 알고리즘은 'NIST 표준이 뚫렸다'는 뜻이 아닙니다. 보안팀의 PQC 전환 요구가 왜 알고리즘 교체가 아니라 암호 민첩성(crypto-agility) 설계 문제인지 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 판단이 필요한가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"양자컴퓨터가 지금 쓰는 암호를 뚫을 수 있다던데, 우리도 대비해서 지금 바꿔주세요." 보안팀이나 컴플라이언스 부서에서 이런 요구가 내려오면, 대부분의 백엔드 엔지니어는 반사적으로 <b>어떤 PQC(Post-Quantum Cryptography) 라이브러리를 넣을까</b>부터 검색합니다. 그런데 최근 Anthropic이 공개되지 않은 Claude 모델을 써서 ML-KEM·ML-DSA 같은 NIST 격자 기반 PQC 표준의 수학적 기반을 공격하는 양자 알고리즘을 찾아냈다는 논문 네 편을 공개하면서, 바로 이 요구에 기름을 붓는 뉴스가 터졌습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">문제는 이 뉴스가 SNS·요약 기사로 팀에 전달되는 순간 <b>"표준이 뚫렸다"</b>로 단순화된다는 점입니다. 실제로는 그렇지 않습니다. 21명의 독립 암호학자로 구성된 Cryptography Incident Review Group(CIRG)이 같은 날 리뷰 결과를 내놨는데, 결론은 "실제 운영 규모의 키 크기에는 기존 공격보다 오히려 느리고, 비정형(unstructured) 격자 시스템의 양자 내성을 오히려 뒷받침하는 증거"였습니다. RSA는 아예 영향 범위 밖입니다. 그럼에도 이 사건이 빌더에게 던지는 진짜 질문은 따로 있습니다. "이 발표가 내 시스템의 암호화 설계를 지금 당장 바꿔야 할 이유가 되는가, 아니면 애초에 알고리즘을 하드코딩해 둔 설계 자체가 문제였는가"라는 질문입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">무엇이 실제로 발표됐고, 무엇은 아닌가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"양자컴퓨터 대비해달라"는 말은 셋 중 하나를 의미할 수 있습니다. 첫째, 지금 당장 어딘가 뚫릴 위험이 있으니 패치해달라는 것 — 이건 아닙니다. 이번 알고리즘은 실용 키 크기보다 훨씬 큰 키에서만 점근적으로 빠를 뿐, 실제 ML-KEM(FIPS 203)·ML-DSA(FIPS 204) 운영 파라미터에는 기존 고전적 방법보다 느립니다. 둘째, 언젠가 실용 양자컴퓨터가 등장했을 때 지금 저장·전송하는 데이터가 나중에 복호화될 위험(Harvest Now, Decrypt Later)에 대비해달라는 것 — 이건 이미 유효한 요구였습니다, 이번 발표와 무관하게요. 셋째, 표준 자체가 신뢰를 잃었으니 다른 걸 써야 한다는 것 — 근거가 약합니다. CIRG 리뷰는 오히려 비정형 격자 시스템에 대한 신뢰를 보강하는 쪽으로 읽힙니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">즉 이번 발표는 기존 PQC 전환 로드맵의 타임라인을 앞당길 근거는 아닙니다. 하지만 "암호 알고리즘 하나가 논문 한 편으로 흔들릴 수 있다"는 사실을 생생하게 보여준 사건이기 때문에, 애초에 <b>알고리즘을 코드 곳곳에 하드코딩해 둔 설계</b>의 위험을 드러내는 계기로는 정확히 맞아떨어집니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-01-claude-lattice-quantum-algorithm-pqc-migration-decision-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">PQC 전환 요구가 실제로 손대야 하는 지점은 시스템 전체가 아니라 좁습니다. 외부 클라이언트와 처음 맞닿는 <b>TLS 종단(로드밸런서·리버스 프록시·API 게이트웨이)의 키 교환 단계</b>가 1순위입니다. 여기서 하이브리드 키 교환(고전 X25519 + ML-KEM-768)을 켜면, 양자컴퓨터가 등장하기 전까지는 기존 보안 수준을 그대로 유지하면서 '저장 후 나중에 복호화' 공격에 대한 대비까지 얻습니다. 반면 내부 서비스 간 mTLS, JWT·토큰 서명, DB 암호화 키처럼 그 뒤에 오는 레이어는 당장 손댈 필요가 없습니다 — 공격자가 가로채 장기 보관할 유인이 적거나, 키 수명 자체가 짧기 때문입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">중요한 건 이 결정을 'ML-KEM을 쓴다'는 선택 하나로 끝내지 않는 것입니다. 알고리즘 선택을 애플리케이션 코드 전체에 흩어 놓으면, 이번처럼 알고리즘 신뢰도에 의문이 제기될 때마다 코드베이스를 훑어야 합니다. 그래서 실제 설계는 TLS 종단과 서명 로직 사이에 <b>암호 민첩성(crypto-agility) 계층</b>을 두고, 알고리즘 선택을 설정값 하나로 뽑아내는 것입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">선택지</th><th style="border:1px solid #ddd; padding:8px;">강점</th><th style="border:1px solid #ddd; padding:8px;">약점</th><th style="border:1px solid #ddd; padding:8px;">언제 쓰면 안 되는가</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">아무것도 안 하고 지켜본다</td><td style="border:1px solid #ddd; padding:8px;">비용 제로</td><td style="border:1px solid #ddd; padding:8px;">Harvest Now 위험 방치</td><td style="border:1px solid #ddd; padding:8px;">10년 이상 보관할 민감 데이터가 지금 전송 중일 때</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">TLS 종단에 하이브리드만 켠다</td><td style="border:1px solid #ddd; padding:8px;">고전 안전성 유지, 롤백 쉬움</td><td style="border:1px solid #ddd; padding:8px;">앱 레벨 서명·저장 암호화는 그대로 노출</td><td style="border:1px solid #ddd; padding:8px;">raw PQC만 지원하는 구형 클라이언트가 섞여 있을 때</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">전면 PQC 전환</td><td style="border:1px solid #ddd; padding:8px;">가장 포괄적인 대비</td><td style="border:1px solid #ddd; padding:8px;">키 크기·지연 증가, 재전환 비용 큼</td><td style="border:1px solid #ddd; padding:8px;">crypto-agility 계층이 아직 없을 때</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">암호 민첩성 계층부터 짓는다</td><td style="border:1px solid #ddd; padding:8px;">알고리즘이 흔들려도 설정 교체만으로 대응</td><td style="border:1px solid #ddd; padding:8px;">초기 설계 비용이 가장 큼</td><td style="border:1px solid #ddd; padding:8px;">규제 데드라인이 수개월 안으로 임박했을 때(병행 필요)</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">실무에서 가장 흔한 실수는 보안팀의 요구를 전면 전환으로 듣고 모든 서명·암호화 지점을 한꺼번에 바꾸는 것입니다. PQC 생태계 성숙기에는 특정 알고리즘의 신뢰도가 출렁이는 일이 몇 번 더 일어날 가능성이 높습니다. 그때마다 전면 재작업을 하지 않으려면, 하이브리드 TLS 종단으로 먼저 리스크를 낮추고 암호 민첩성 계층을 병행하는 쪽이 합리적입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 암호 인벤토리부터 만듭니다. 어디서 어떤 알고리즘을 쓰는지(TLS, mTLS, JWT 서명, DB 암호화, 코드 서명) 목록화하지 않고 PQC부터 켜면 뭘 안 바꿨는지 아무도 모릅니다. 2) Harvest Now 위험이 있는 데이터부터 고릅니다. 3) TLS 종단에 하이브리드 키 교환을 켭니다 — OpenSSL 3.2+, 최신 nginx/envoy는 X25519MLKEM768 같은 하이브리드 그룹을 이미 지원합니다. 4) 암호 민첩성 계층을 설계해 알고리즘 이름을 코드에 박지 않고 설정·KMS 정책으로 뽑아냅니다. 5) 서명·저장 암호화 전환은 생태계·성능 데이터가 더 쌓인 뒤로 미룹니다. 6) CIRG·NIST 공지를 모니터링하는 채널을 하나 만듭니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">코드 예시</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">OpenSSL 3.2 이상에서 nginx가 하이브리드 키 교환 그룹을 받아들이게 하는 설정입니다. 고전 X25519와 ML-KEM-768을 동시에 협상하므로, 둘 중 하나의 안전성만 깨져도 전체가 뚫리지 않습니다.</p>
+
+<pre style="background-color:#f4f4f4; padding:14px; font-family:monospace; font-size:14px; overflow-x:auto;"># /etc/nginx/nginx.conf
+ssl_protocols TLSv1.3;
+ssl_ecdh_curve X25519MLKEM768:X25519:secp384r1;
+ssl_prefer_server_ciphers on;</pre>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">암호 민첩성 계층을 애플리케이션 코드에서 알고리즘 하드코딩 없이 뽑아내는 최소 예시입니다.</p>
+
+<pre style="background-color:#f4f4f4; padding:14px; font-family:monospace; font-size:14px; overflow-x:auto;"># crypto_policy.py
+from enum import Enum
+
+class KeyExchangeAlgo(Enum):
+    CLASSICAL_ONLY = "x25519"
+    HYBRID = "x25519_mlkem768"
+
+def current_policy() -> KeyExchangeAlgo:
+    return KeyExchangeAlgo(load_config("crypto.key_exchange", "hybrid"))</pre>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — "뚫렸다"는 헤드라인과 "표준이 흔들렸다"는 실제 평가를 구분해서 보고해야 과잉 대응을 막을 수 있습니다. raw PQC와 하이브리드도 혼동하면 안 됩니다. 하이브리드는 고전 알고리즘이 깨지지 않는 한 안전성이 떨어지지 않지만, raw PQC 단독 적용은 신규 알고리즘의 구현 버그·사이드채널 리스크를 그대로 떠안습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">#PQC #암호전환 #MLKEM #Claude #보안아키텍처</p>
+
+</body>
+</html>

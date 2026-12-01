@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="32" text-anchor="middle" font-family="sans-serif" font-size="19" font-weight="bold" fill="#1a1a2e">MapEngine 추상화 계층 구조</text>
+
+  <!-- Application layer -->
+  <rect x="150" y="52" width="500" height="55" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="2.5"/>
+  <text x="400" y="75" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#1a1a2e">애플리케이션 코드</text>
+  <text x="400" y="95" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#374151">"이 좌표에 이 레이어를 추가해달라" (엔진 중립 선언)</text>
+
+  <line x1="400" y1="107" x2="400" y2="138" stroke="#4338ca" stroke-width="2.5" marker-end="url(#arrow2)"/>
+
+  <!-- MapEngine interface -->
+  <rect x="120" y="138" width="560" height="60" rx="8" fill="#fff7f0" stroke="#ea580c" stroke-width="3"/>
+  <text x="400" y="164" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="#9a3412">MapEngine 인터페이스</text>
+  <text x="400" y="185" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#9a3412">공통 타입(좌표·카메라) + capability flag 질의</text>
+
+  <line x1="190" y1="198" x2="190" y2="228" stroke="#888" stroke-width="2" marker-end="url(#arrow2)"/>
+  <line x1="330" y1="198" x2="330" y2="228" stroke="#888" stroke-width="2" marker-end="url(#arrow2)"/>
+  <line x1="470" y1="198" x2="470" y2="228" stroke="#888" stroke-width="2" marker-end="url(#arrow2)"/>
+  <line x1="610" y1="198" x2="610" y2="228" stroke="#888" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <!-- Engine adapters: four boxes evenly spaced -->
+  <rect x="125" y="228" width="130" height="95" rx="8" fill="#f0f7f4" stroke="#059669" stroke-width="2"/>
+  <text x="190" y="258" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#065f46">MapLibreEngine</text>
+  <text x="190" y="278" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#065f46">2D 벡터 타일</text>
+  <text x="190" y="294" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#065f46">기본 엔진</text>
+
+  <rect x="265" y="228" width="130" height="95" rx="8" fill="#f0f7f4" stroke="#059669" stroke-width="2"/>
+  <text x="330" y="258" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#065f46">CesiumEngine</text>
+  <text x="330" y="278" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#065f46">3D 지구본·지형</text>
+  <text x="330" y="294" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#065f46">3D Tiles 네이티브</text>
+
+  <rect x="405" y="228" width="130" height="95" rx="8" fill="#f0f7f4" stroke="#059669" stroke-width="2"/>
+  <text x="470" y="258" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#065f46">MapboxEngine</text>
+  <text x="470" y="278" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#065f46">상용 스타일</text>
+  <text x="470" y="294" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#065f46">생태계 호환</text>
+
+  <rect x="545" y="228" width="130" height="95" rx="8" fill="#f0f7f4" stroke="#059669" stroke-width="2"/>
+  <text x="610" y="258" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#065f46">ArcGISEngine</text>
+  <text x="610" y="278" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#065f46">기업 라이선스</text>
+  <text x="610" y="294" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#065f46">기존 포털 연동</text>
+
+  <rect x="80" y="348" width="640" height="75" rx="8" fill="#fafafa" stroke="#ddd" stroke-width="1"/>
+  <text x="400" y="375" text-anchor="middle" font-family="sans-serif" font-size="12.5" fill="#333">네 어댑터는 같은 인터페이스를 구현하지만 지원 기능은 서로 다르다 — 균일화 대신</text>
+  <text x="400" y="398" text-anchor="middle" font-family="sans-serif" font-size="12.5" fill="#333">capability flag로 차이를 드러낸다. 엔진이 바뀌어도 애플리케이션 코드는 그대로 둔다.</text>
+
+  <defs>
+    <marker id="arrow2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#555"/>
+    </marker>
+  </defs>
+</svg>
