@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>침수 시뮬레이션 버튼을 누르자마자 결과를 보여주세요 — WebGPU 컴퓨트와 서버 사이드 연산의 경계</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">침수 시뮬레이션 버튼을 누르자마자 결과를 보여주세요 — WebGPU 컴퓨트와 서버 사이드 연산의 경계</div>
+<p style="font-size:14px; color:#999;">GIS</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — '지도 위에서 시뮬레이션 버튼 눌러주세요, 서버 대기열 없이 바로요'라는 요구는 지금까지는 서버에서 돌려 타일로 내려주는 방법밖에 없었습니다. 2025~2026년 WebGPU가 세 브라우저 엔진 모두에서 컴퓨트 파이프라인을 지원하게 된 지금, 셀룰러 오토마타 기반 확산 연산을 브라우저 GPU에서 직접 돌리는 것이 현실적 선택지가 됐습니다. 어디까지 클라이언트에 맡기고 어디서부터 서버에 남겨야 하는지 경계를 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 판단이 필요한가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"지도 위에서 침수 시뮬레이션 버튼을 누르면 서버 대기열 없이 바로 결과를 보여주세요." 재난 대응 대시보드나 도시 계획 도구를 만들어본 팀이라면 한 번쯤 받아봤을 요구입니다. 지금까지 이런 요구의 답은 거의 정해져 있었습니다. 서버에서 셀룰러 오토마타나 2D 얕은물 방정식으로 확산을 계산한 뒤, 결과를 래스터 타일이나 이미지 시퀀스로 구워 내려보내는 방식입니다. 사용자가 느끼는 "버튼 누르자마자"는 사실 서버 큐에서 작업이 끝날 때까지 로딩 스피너를 돌리는 것에 불과했습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">이 전제가 2025~2026년 사이 조용히 흔들렸습니다. WebGPU는 WebGL과 달리 렌더링용과 범용 연산용 <b>컴퓨트 셰이더</b>를 함께 제공하는데, 2025년 한 해 동안 Firefox와 Safari가 차례로 지원을 추가하면서 2026년 들어 Chromium·Firefox·Safari 세 엔진이 모두 WebGPU를 가진 상태가 됐습니다. 격자 기반 확산 시뮬레이션처럼 병렬 연산 밀도가 높은 작업을 사용자 디바이스의 GPU에서 직접, 네트워크 왕복 없이 돌릴 수 있게 됐다는 뜻입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-02-webgpu-compute-geospatial-simulation-boundary-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">데이터 흐름은 입력부터 다르지 않습니다. DEM, 강수·하천 유량, 토지피복 같은 원본 데이터는 여전히 서버나 데이터 레이크에 있고, 균일 격자로 전처리하는 단계까지도 양쪽 경로가 공유합니다. 갈라지는 지점은 그다음입니다 — 전처리된 격자를 서버의 연산 엔진에서 돌릴지, 격자를 통째로 WGSL 컴퓨트 셰이더로 브라우저에 내려보내 GPU에서 돌릴지입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">서버 경로는 결과를 래스터 타일이나 벡터 등고선으로 만들어 지도 위에 얹습니다. 클라이언트 경로는 격자 자체를 GPU에 올리고, 프레임마다 컴퓨트 패스를 돌려 상태를 갱신한 뒤 그 결과를 같은 렌더 루프 안에서 바로 그립니다. 사용자가 강수량 슬라이더를 움직이면 다음 프레임에 바로 반영되는 식입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">기준</th><th style="border:1px solid #ddd; padding:8px;">서버 사이드</th><th style="border:1px solid #ddd; padding:8px;">WebGPU 클라이언트</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">응답 지연</td><td style="border:1px solid #ddd; padding:8px;">큐 대기 + 네트워크 왕복</td><td style="border:1px solid #ddd; padding:8px;">프레임 단위, 왕복 없음</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">해상도·정확도</td><td style="border:1px solid #ddd; padding:8px;">서버 자원만큼 확장 가능</td><td style="border:1px solid #ddd; padding:8px;">디바이스 GPU 성능에 묶임</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">디바이스 파편화</td><td style="border:1px solid #ddd; padding:8px;">영향 없음</td><td style="border:1px solid #ddd; padding:8px;">일부 Firefox·구형 Safari 미지원</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">결과 재사용</td><td style="border:1px solid #ddd; padding:8px;">캐시 가능</td><td style="border:1px solid #ddd; padding:8px;">디바이스마다 재계산</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">적합한 용도</td><td style="border:1px solid #ddd; padding:8px;">공식 의사결정·정밀 분석</td><td style="border:1px solid #ddd; padding:8px;">탐색적 시나리오·인터랙티브 데모</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">가장 먼저 짚어야 할 줄은 "결과의 용도"입니다. WebGPU 경로는 사용자가 슬라이더를 움직이며 직관을 얻는 탐색적 도구에는 강력하지만, 그 결과를 그대로 공식 보고서나 대피 의사결정에 쓰면 안 됩니다. 디바이스마다 부동소수점 정밀도와 워크그룹 크기 제약이 달라 결과가 미세하게 달라질 수 있기 때문입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 연산 커널을 먼저 작게 WGSL로 포팅합니다 — 기존 서버 코드의 핵심 반복문 하나만 떼어 옮기고 서버 결과와 수치를 대조합니다. 2) WebGPU 미지원 환경에 대한 폴백 경로를 기능 감지로 처음부터 넣습니다. 3) 그리드 해상도 상한을 디바이스 등급별로 정합니다 — 저사양 모바일 GPU에서 그대로 밀어붙이면 프레임이 끊기거나 드라이버가 작업을 강제 종료합니다. 4) 서버 결과와의 검증 루틴을 CI에 넣어, 같은 입력을 양쪽에서 돌려 허용 오차 안에 드는지 자동으로 비교합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — 2026년 기준으로도 Firefox의 리눅스·안드로이드, 구형 iOS Safari에서는 WebGPU 지원이 완전하지 않습니다. 기능 감지와 서버 폴백 없이 배포하면 일부 사용자는 아예 기능을 못 씁니다. 또한 원본 격자 데이터를 클라이언트로 내려보내도 되는지, 민감한 지형·인프라 데이터라면 데이터 거버넌스 관점에서 먼저 확인해야 합니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">#WebGPU #컴퓨트셰이더 #이슈시뮬레이션 #클라이언트연산 #GIS</p>
+
+</body>
+</html>

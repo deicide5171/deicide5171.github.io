@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="32" text-anchor="middle" font-family="sans-serif" font-size="19" font-weight="bold" fill="#1a1a2e">서버 사이드 vs WebGPU 클라이언트 사이드 시뮬레이션</text>
+
+  <!-- Data source -->
+  <rect x="280" y="50" width="240" height="48" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="2.5"/>
+  <text x="400" y="72" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1a1a2e">DEM · 강수 · 토지피복</text>
+  <text x="400" y="90" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#1a1a2e">원본 데이터 (서버/데이터 레이크)</text>
+
+  <line x1="400" y1="98" x2="400" y2="126" stroke="#4338ca" stroke-width="2.5" marker-end="url(#arrow4)"/>
+
+  <!-- Preprocessing -->
+  <rect x="270" y="126" width="260" height="46" rx="8" fill="#fff7f0" stroke="#ea580c" stroke-width="2.5"/>
+  <text x="400" y="154" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#9a3412">균일 격자(grid) 전처리</text>
+
+  <line x1="330" y1="172" x2="220" y2="206" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow4)"/>
+  <line x1="470" y1="172" x2="580" y2="206" stroke="#b91c1c" stroke-width="2.2" marker-end="url(#arrow4)"/>
+
+  <!-- Server path -->
+  <rect x="60" y="206" width="320" height="96" rx="8" fill="#f0f7f4" stroke="#059669" stroke-width="2"/>
+  <text x="220" y="230" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#065f46">서버 사이드 연산</text>
+  <text x="220" y="250" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#065f46">파이썬·C++ 수치 모델</text>
+  <text x="220" y="267" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#065f46">결과 → 래스터 타일/등고선</text>
+  <text x="220" y="284" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#065f46">정확도·재현성 기준점</text>
+
+  <!-- Client path -->
+  <rect x="420" y="206" width="320" height="96" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+  <text x="580" y="230" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#991b1b">WebGPU 클라이언트 연산</text>
+  <text x="580" y="250" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#991b1b">WGSL 컴퓨트 셰이더</text>
+  <text x="580" y="267" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#991b1b">프레임 단위 갱신, 왕복 없음</text>
+  <text x="580" y="284" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#991b1b">디바이스 성능·지원에 의존</text>
+
+  <line x1="220" y1="302" x2="350" y2="335" stroke="#059669" stroke-width="2" marker-end="url(#arrow4)"/>
+  <line x1="580" y1="302" x2="450" y2="335" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow4)"/>
+
+  <!-- Visualization -->
+  <rect x="250" y="335" width="300" height="50" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="2.5"/>
+  <text x="400" y="365" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1a1a2e">지도 시각화 (three.js / OpenLayers 렌더 루프)</text>
+
+  <rect x="80" y="400" width="640" height="38" rx="8" fill="#fafafa" stroke="#ddd" stroke-width="1"/>
+  <text x="400" y="424" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#333">탐색적 시나리오는 클라이언트, 공식 의사결정 수치는 서버가 기준점을 맡는다</text>
+
+  <defs>
+    <marker id="arrow4" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#555"/>
+    </marker>
+  </defs>
+</svg>

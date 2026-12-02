@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="32" text-anchor="middle" font-family="sans-serif" font-size="19" font-weight="bold" fill="#1a1a2e">암묵적 모드 라우팅 구조</text>
+
+  <!-- Input -->
+  <rect x="280" y="50" width="240" height="48" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="2.5"/>
+  <text x="400" y="79" text-anchor="middle" font-family="sans-serif" font-size="13.5" font-weight="bold" fill="#1a1a2e">사용자 입력 (모드 선택 없음)</text>
+
+  <line x1="400" y1="98" x2="400" y2="128" stroke="#4338ca" stroke-width="2.5" marker-end="url(#arrow3)"/>
+
+  <!-- Classifier -->
+  <rect x="250" y="128" width="300" height="56" rx="8" fill="#fff7f0" stroke="#ea580c" stroke-width="3"/>
+  <text x="400" y="152" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#9a3412">분류 지점</text>
+  <text x="400" y="172" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#9a3412">사이드이펙트·소요시간·되돌릴 수 없음 판단</text>
+
+  <line x1="300" y1="184" x2="180" y2="222" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow3)"/>
+  <line x1="500" y1="184" x2="620" y2="222" stroke="#b91c1c" stroke-width="2.2" marker-end="url(#arrow3)"/>
+  <line x1="400" y1="184" x2="400" y2="222" stroke="#6b7280" stroke-width="2.2" marker-end="url(#arrow3)" stroke-dasharray="5,3"/>
+
+  <!-- Ephemeral path -->
+  <rect x="60" y="222" width="240" height="90" rx="8" fill="#f0f7f4" stroke="#059669" stroke-width="2"/>
+  <text x="180" y="248" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#065f46">휘발성 채팅 경로</text>
+  <text x="180" y="268" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#065f46">세션 수명 = 대화 턴 하나</text>
+  <text x="180" y="285" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#065f46">권한 = 읽기 전용 컨텍스트</text>
+  <text x="180" y="302" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#065f46">사이드이펙트 없음</text>
+
+  <!-- Ambiguous fallback -->
+  <rect x="300" y="222" width="200" height="90" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="2" stroke-dasharray="5,3"/>
+  <text x="400" y="248" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#374151">애매함 → 되묻기</text>
+  <text x="400" y="268" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#374151">신뢰도 &lt; 임계값</text>
+  <text x="400" y="285" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#374151">자동 실행 보류</text>
+  <text x="400" y="302" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#374151">사용자 확인 요청</text>
+
+  <!-- Persistent path -->
+  <rect x="520" y="222" width="220" height="90" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+  <text x="630" y="248" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#991b1b">지속 에이전트 세션</text>
+  <text x="630" y="268" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#991b1b">자리 비운 뒤에도 유지</text>
+  <text x="630" y="285" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#991b1b">파일 쓰기·외부 호출 권한</text>
+  <text x="630" y="302" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#991b1b">승격 신호 고지 필수</text>
+
+  <rect x="80" y="348" width="640" height="75" rx="8" fill="#fafafa" stroke="#ddd" stroke-width="1"/>
+  <text x="400" y="375" text-anchor="middle" font-family="sans-serif" font-size="12.5" fill="#333">분류기가 정확해도, 권한이 넓어지는 순간이 사용자에게 보이지 않으면 설계는 실패한다.</text>
+  <text x="400" y="398" text-anchor="middle" font-family="sans-serif" font-size="12.5" fill="#333">되돌릴 수 없는 작업은 이 라우팅 바깥에서 항상 명시적 확인을 거쳐야 한다.</text>
+
+  <defs>
+    <marker id="arrow3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#555"/>
+    </marker>
+  </defs>
+</svg>
