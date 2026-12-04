@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="30" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="bold" fill="#1a1a2e">Cesium ion MCP — 비동기 타일링과 에이전트 대기 지점</text>
+
+  <!-- Raw asset -->
+  <rect x="40" y="50" width="190" height="50" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="2.2"/>
+  <text x="135" y="72" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1a1a2e">드론 사진 · BIM(IFC)</text>
+  <text x="135" y="89" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#1a1a2e">원본 자산</text>
+
+  <line x1="230" y1="75" x2="280" y2="75" stroke="#555" stroke-width="2" marker-end="url(#arrowpt)"/>
+
+  <!-- Agent -->
+  <rect x="285" y="50" width="200" height="50" rx="8" fill="#f0f7f4" stroke="#059669" stroke-width="2.2"/>
+  <text x="385" y="72" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#065f46">코딩 에이전트</text>
+  <text x="385" y="89" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#065f46">upload_asset 호출</text>
+
+  <line x1="400" y1="100" x2="400" y2="130" stroke="#555" stroke-width="2" marker-end="url(#arrowpt)"/>
+
+  <!-- MCP server -->
+  <rect x="250" y="130" width="300" height="48" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="2.2"/>
+  <text x="400" y="159" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1a1a2e">Cesium ion MCP 서버 (REST API 중개)</text>
+
+  <line x1="330" y1="178" x2="250" y2="206" stroke="#059669" stroke-width="2" marker-end="url(#arrowpt)"/>
+  <line x1="470" y1="178" x2="550" y2="206" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrowpt)"/>
+
+  <!-- read-only -->
+  <rect x="60" y="206" width="280" height="54" rx="8" fill="#f0f7f4" stroke="#059669" stroke-width="2"/>
+  <text x="200" y="228" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#065f46">① 읽기 전용 도구</text>
+  <text x="200" y="246" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#065f46">검색 · get_tiling_status (즉시 응답)</text>
+
+  <!-- async queue -->
+  <rect x="460" y="206" width="280" height="54" rx="8" fill="#fff7f0" stroke="#ea580c" stroke-width="2.2"/>
+  <text x="600" y="228" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#9a3412">② 비동기 타일링 큐</text>
+  <text x="600" y="246" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#9a3412">분~시간 단위, 완료 시점 불명</text>
+
+  <line x1="600" y1="260" x2="600" y2="290" stroke="#ea580c" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrowpt)"/>
+  <text x="660" y="280" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#9a3412">폴링 or 콜백</text>
+
+  <!-- decision box -->
+  <rect x="440" y="290" width="320" height="56" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="2.2"/>
+  <text x="600" y="312" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#991b1b">빌더가 설계할 지점</text>
+  <text x="600" y="330" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#991b1b">짧은 작업: 에이전트 폴링 / 긴 작업: 사람 알림 분기</text>
+
+  <line x1="200" y1="260" x2="200" y2="290" stroke="#059669" stroke-width="2" marker-end="url(#arrowpt)"/>
+
+  <!-- complete -->
+  <rect x="60" y="290" width="280" height="56" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="2.2"/>
+  <text x="200" y="312" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1a1a2e">③ 완성된 3D Tiles</text>
+  <text x="200" y="330" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#1a1a2e">CesiumJS·Unreal이 직접 스트리밍</text>
+
+  <rect x="60" y="380" width="680" height="48" rx="8" fill="#fafafa" stroke="#ddd" stroke-width="1"/>
+  <text x="400" y="400" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#333">②의 대기 시간을 에이전트 루프 안에 그대로 두면 토큰을 낭비하거나 조기 배포로 이어진다</text>
+  <text x="400" y="417" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#333">쓰기 도구(업로드·삭제)는 항상 사람 확인을 거치게 한다</text>
+
+  <defs>
+    <marker id="arrowpt" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#555"/>
+    </marker>
+  </defs>
+</svg>
