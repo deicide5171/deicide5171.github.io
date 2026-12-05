@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>"해외 관광객도 우리 지도 서비스를 그대로 쓰게 해주세요" — 고정밀 지도 국외 반출 조건부 허가가 그어 놓은 데이터 파이프라인 경계</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">"해외 관광객도 우리 지도 서비스를 그대로 쓰게 해주세요" — 고정밀 지도 국외 반출 조건부 허가가 그어 놓은 데이터 파이프라인 경계</div>
+<p style="font-size:14px; color:#999;">GIS</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — 2026년 2월 정부가 구글에 고정밀 지도 국외 반출을 조건부로 허가하면서, 좌표 삭제·보안시설 블러·국내 서버 활용이라는 구체적 기술 조건이 생겼습니다. 한국 지도 데이터를 다루는 서비스가 해외로 확장하려 할 때, 이 조건이 데이터 파이프라인에 실제로 어떤 경계를 긋는지, 조건부 반출·자체 구축·국내 전용 중 무엇을 고를지 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 판단이 필요한가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"저희 서비스, 해외 관광객도 그대로 쓸 수 있게 해주세요." 국내 지도 데이터를 쓰는 서비스를 맡고 있다면 언젠가 이 요구를 받습니다. 한국은 1:5000보다 정밀한 측량성과를 국외로 반출하는 데 측량성과국외반출협의체의 심의를 거치도록 규제하고 있고, 2026년 2월 27일 정부가 구글의 고정밀 지도 반출을 조건부로 허가하면서 이 규제가 실제로 어떤 기술적 제약으로 번역되는지가 처음으로 구체화됐습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">허가 조건은 세 가지로 요약됩니다 — <b>①반출 범위는 베이스맵과 길찾기용 네트워크 데이터로 한정</b>하고 <b>②좌표 표시를 삭제</b>하며 <b>③보안시설은 블러 처리</b>하고 <b>④지도 가공을 국내 서버 안에서 끝낸다</b>는 것입니다. 업계에서는 "언제든 계약 해지가 가능한 임대 서버로는 실질적 통제권이 없다"는 비판도 나옵니다. 글로벌 확장을 설계하는 입장에서는 이게 단순한 규제 뉴스가 아니라 "원본 측량 데이터와 해외로 나가는 데이터 사이에 가공 계층을 반드시 둬야 한다"는 아키텍처 제약으로 읽혀야 합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-05-korea-precision-map-export-regulation-pipeline-design-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">국내 전용 서비스라면 "측량 원본 → 타일/벡터 변환 → 서빙"으로 끝날 파이프라인에, 해외 반출을 전제로 하는 순간 가공 단계 하나가 강제로 끼어듭니다. 원본은 국토지리정보원 기준 고정밀 좌표인데, 이걸 그대로 해외 CDN에 올리면 안 됩니다 — 먼저 국내 가공 서버를 거쳐 좌표값을 지우거나 둔감화하고, 보안시설은 블러·마스킹 처리하며, 반출 대상을 내비게이션에 필요한 베이스맵·도로망으로만 좁혀야 합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">중요한 건 이 가공 서버가 상시 운영 지점이라는 점입니다. 원본 데이터는 계속 갱신되고, 해외로 나가는 파생 데이터도 그때마다 같은 가공 절차를 다시 타야 합니다. 즉 일회성 변환 스크립트가 아니라 반복 실행되는 파이프라인 단계로 설계해야 하고, 그 실행 로그 자체가 사후관리 감사 자료가 됩니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">기준</th><th style="border:1px solid #ddd; padding:8px;">조건부 반출+해외 벤더 제휴</th><th style="border:1px solid #ddd; padding:8px;">자체 가공 파이프라인</th><th style="border:1px solid #ddd; padding:8px;">국내 전용 유지</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">초기 구축 비용</td><td style="border:1px solid #ddd; padding:8px;">낮음</td><td style="border:1px solid #ddd; padding:8px;">높음</td><td style="border:1px solid #ddd; padding:8px;">없음</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">데이터 통제권</td><td style="border:1px solid #ddd; padding:8px;">낮음(임대 서버 리스크)</td><td style="border:1px solid #ddd; padding:8px;">높음(전 과정 자사 소유)</td><td style="border:1px solid #ddd; padding:8px;">최고</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">보안 심사 소요</td><td style="border:1px solid #ddd; padding:8px;">제휴사 선례로 상대적 단축</td><td style="border:1px solid #ddd; padding:8px;">매번 직접 심의 통과</td><td style="border:1px solid #ddd; padding:8px;">해당 없음</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">유지보수 부담</td><td style="border:1px solid #ddd; padding:8px;">제휴사 정책에 종속</td><td style="border:1px solid #ddd; padding:8px;">전적으로 자사 부담</td><td style="border:1px solid #ddd; padding:8px;">가장 낮음</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">가장 많이 틀리는 선택은 "일단 조건부 반출만 따내면 끝"이라고 여기는 것입니다. 허가는 경계의 시작일 뿐, 좌표 삭제·블러링을 누가 어떻게 실행하는지에 대한 사후관리 책임은 계속 남습니다. 반대로 해외 트래픽 비중이 낮다면 자체 가공 파이프라인을 새로 짜는 비용이 국내 전용 유지보다 더 클 수 있어, "지금 당장 반출할 필요가 있는가"부터 다시 따져야 합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 반출 대상 데이터를 먼저 분류합니다 — 베이스맵·도로망만 추려내고 측량 원본 좌표는 입구에서 걸러냅니다. 2) 측량성과국외반출협의체에 사전 상담을 거쳐 가공 방식 피드백을 미리 받습니다. 3) 좌표 삭제·보안시설 블러링을 코드가 아닌 외부 정책 설정으로 분리해 구현합니다. 4) 가공 단계가 반드시 국내 인프라 안에서만 실행되도록 네트워크 경계를 강제합니다. 5) 실행 로그를 사후관리 감사 자료로 쌓습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">가공 파이프라인 정책 설정 예시</div>
+
+<pre style="background-color:#f4f4f4; padding:14px; font-family:monospace; font-size:13px; overflow-x:auto; white-space:pre-wrap;">&#35; export_pipeline_policy.py — 반출용 가공 단계를 정책 파일에서 읽어 실행
+import json
+
+with open("export_policy.json") as f:
+    policy = json.load(f)
+
+def process_tile(tile):
+    if policy["strip_coordinates"]:
+        tile = strip_coordinate_overlay(tile)          &#35; 좌표 표시 제거
+    for facility in policy["blur_targets"]:
+        tile = apply_blur(tile, bbox=facility["bbox"])  &#35; 보안시설 블러 처리
+    if tile.layer not in policy["export_allowed_layers"]:
+        return None                                      &#35; 베이스맵·도로망 외 반출 차단
+    return tile</pre>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">핵심은 "삭제 대상·블러 대상·허용 레이어"가 코드에 하드코딩되지 않고 정책 파일로 분리돼 있다는 점입니다. 협의체 심의 조건이 바뀌거나 보안시설 목록이 갱신될 때, 코드를 건드리지 않고 정책 파일만 교체해 대응할 수 있어야 사후관리 대응 속도가 유지됩니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — "임대 서버 = 국내 서버 요건 충족"이라고 안이하게 넘기면 안 됩니다. 계약 종료 시 데이터 접근 단절 시나리오까지 설계에 포함해야 합니다. 또한 반출 조건은 아직 확정판이 아니라 다듬어지는 중이므로, 파이프라인을 조건 변경에 유연하게 대응하도록 설계해야 합니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">#고정밀지도 #데이터반출 #좌표계 #공간데이터거버넌스 #GIS</p>
+
+</body>
+</html>
