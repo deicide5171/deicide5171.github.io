@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>"베이스 이미지 JDK 버전만 올리면 되는 거 아니었어요?" — Java 27의 G1 전역 기본화가 Spring Boot 컨테이너를 흔드는 이유</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">"베이스 이미지 JDK 버전만 올리면 되는 거 아니었어요?" — Java 27의 G1 전역 기본화가 Spring Boot 컨테이너를 흔드는 이유</div>
+<p style="font-size:14px; color:#999;">stack</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — Java 27은 G1을 모든 환경의 기본 GC로 삼고 Compact Object Headers도 기본값으로 켰습니다. Spring Boot 버전은 그대로 두고 베이스 이미지의 JDK만 27로 올렸다가, 메모리 한도가 빠듯한 컨테이너에서 OOMKilled가 늘어나는 사고로 이어질 수 있습니다. 두 기본값 변경이 실제로 무엇을 바꾸는지, 업그레이드를 어떤 순서로 검증해야 하는지 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 판단이 필요한가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"Spring Boot는 그대로 두고 베이스 이미지 JDK 버전만 최신으로 올려주세요." 보안 패치 사이클을 맞추려는 팀이라면 자주 받는 요청입니다. 프레임워크 버전을 안 건드리니 리스크가 작다고 생각하기 쉽지만, 2026년 9월 15일 나온 Java 27은 이 가정을 깨는 두 가지 기본값 변경을 담고 있습니다 — <b>JEP 523(모든 환경에서 G1을 기본 GC로)</b>과 <b>JEP 534(Compact Object Headers 기본 활성화)</b>입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">지금까지 HotSpot은 서버급 머신에서만 G1을 고르고, 메모리가 적거나 CPU 코어가 하나뿐인 환경에서는 Serial GC로 떨어졌습니다. 작은 쿠버네티스 파드에서 돌아가는 Spring Boot 마이크로서비스 상당수가 바로 이 조건에 해당합니다. Java 27부터는 이 분기가 사라지고 GC를 명시하지 않는 한 무조건 G1이 선택됩니다. "프레임워크는 안 건드렸으니 안전하다"는 전제가 JVM 레이어에서 조용히 무너지는 지점입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-05-java-27-g1-compact-headers-spring-boot-upgrade-decision-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">Spring Boot 애플리케이션 코드와 컨테이너 메모리 한도 사이에는 늘 JVM 런타임 오버헤드가 끼어 있습니다. 이 오버헤드는 힙과 별개로 GC가 쓰는 네이티브 메모리(카드 테이블, 리전 메타데이터 등)로 구성됩니다. 공개된 측정 사례로는 Serial 약 1.7MB 대 G1 약 43MB 수준의 차이가 보고된 바 있습니다(2차 출처라 수치는 자사 워크로드로 직접 검증이 필요합니다).</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">컨테이너 메모리 한도가 타이트하게 잡혀 있던 서비스라면, 이 차이가 "여유 공간"을 그대로 깎아 먹습니다. 평소엔 안 터지던 메모리 한도 근처에서 OOMKilled가 발생하기 시작합니다. 이 변화는 애플리케이션 레이어 위에서는 전혀 보이지 않고, JVM과 컨테이너 런타임 사이의 경계에서만 드러나기 때문에 Spring Boot 버전 업그레이드 체크리스트만 봐서는 이 리스크를 못 잡습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">선택지</th><th style="border:1px solid #ddd; padding:8px;">오버헤드</th><th style="border:1px solid #ddd; padding:8px;">전환 리스크</th><th style="border:1px solid #ddd; padding:8px;">장기 유지보수</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">Java 27 + 기본값 수용</td><td style="border:1px solid #ddd; padding:8px;">G1 기준 증가</td><td style="border:1px solid #ddd; padding:8px;">OOMKilled 가능성</td><td style="border:1px solid #ddd; padding:8px;">단순, 미래 정합성 좋음</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">Java 27 + UseSerialGC 명시</td><td style="border:1px solid #ddd; padding:8px;">기존 수준 유지</td><td style="border:1px solid #ddd; padding:8px;">거의 없음</td><td style="border:1px solid #ddd; padding:8px;">당장은 안전</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">Java 25/26 유지</td><td style="border:1px solid #ddd; padding:8px;">변화 없음</td><td style="border:1px solid #ddd; padding:8px;">없음(패치 지연)</td><td style="border:1px solid #ddd; padding:8px;">버전 고립 리스크 누적</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">Compact Headers 비활성화</td><td style="border:1px solid #ddd; padding:8px;">기존 헤더 유지</td><td style="border:1px solid #ddd; padding:8px;">호환성 리스크 회피</td><td style="border:1px solid #ddd; padding:8px;"><b>한시적 — 플래그 제거 예정</b></td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">가장 눈여겨봐야 할 줄은 마지막 옵션입니다. Compact Object Headers의 opt-out 플래그는 "당장 쓸 수 있는 도피처"이지 영구 선택지가 아닙니다. JEP 초안 자체가 구 레이아웃을 deprecated로 명시하고 있으므로, 결국 몇 버전 안에 네이티브 코드·프로파일링 도구 호환성 문제를 정면으로 풀어야 합니다. 반대로 GC 선택은 UseSerialGC로 명시하는 한 당분간 안정적인 회피책이 됩니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 메모리 한도가 타이트한 서비스부터 목록화합니다. 2) 스테이징에서 Java 27 기본값 그대로 올려 네이티브 메모리를 실측합니다(NMT 활용). 3) 네이티브 코드·프로파일러 의존성을 먼저 점검합니다. 4) 메모리 여유가 없는 서비스는 GC를 명시적으로 고정한 채 먼저 올립니다. 5) 여유가 있는 서비스부터 기본값 수용 롤아웃을 카나리로 시작합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전환기 Dockerfile 예시</div>
+
+<pre style="background-color:#f4f4f4; padding:14px; font-family:monospace; font-size:13px; overflow-x:auto; white-space:pre-wrap;">&#35; 1단계: JDK만 27로 올리되 GC는 기존 동작으로 고정해 리스크 분리
+FROM eclipse-temurin:27-jre
+ENV JAVA_TOOL_OPTIONS="-XX:+UseSerialGC -Xlog:gc:stdout:time,level,tags"
+COPY target/app.jar /app.jar
+ENTRYPOINT ["java", "-jar", "/app.jar"]</pre>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">이 설정은 영구적인 답이 아니라 JDK 버전업과 GC 기본값 변경을 같은 배포에 묶지 않기 위한 중간 단계입니다. 네이티브 메모리 실측과 호환성 점검이 끝난 뒤에는 이 줄을 지우고, G1 기본값을 받아들이는 쪽으로 넘어가는 게 안전합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — "프레임워크는 안 바꿨다"는 변경 영향 평가에서 JVM 기본값 변경을 빠뜨리기 쉽습니다. G1 네이티브 오버헤드 수치는 출처마다 다르게 보고되므로 반드시 자사 워크로드로 재측정하세요. opt-out 플래그에 기댄 임시방편은 만료일이 있다고 가정하고 로드맵에 올려 둬야 합니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">#Java27 #G1GC #CompactObjectHeaders #SpringBoot #JVM튜닝</p>
+
+</body>
+</html>
