@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>"프롬프트가 데이터센터 밖으로 한 발짝도 나가면 안 됩니다" — AWS AI Factories로 Claude를 온프레미스에 놓는다는 것의 실체</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">"프롬프트가 데이터센터 밖으로 한 발짝도 나가면 안 됩니다" — AWS AI Factories로 Claude를 온프레미스에 놓는다는 것의 실체</div>
+<p style="font-size:14px; color:#999;">AI</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — AWS re:Invent에서 AWS와 Anthropic이 Claude를 고객 데이터센터 안에서 직접 구동하는 AI Factories를 공개했습니다. Nitro v7 격리로 모델 제공자도 AWS 자신도 프롬프트를 볼 수 없다고 주장하는 이 구조가 기존 VPC 경유 접근과 실제로 무엇이 다른지, 온프레미스를 선택할 때 치러야 하는 트레이드오프를 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 판단이 필요한가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"저희 쪽 규제 때문에 프롬프트가 해외 리전으로 단 한 바이트도 나가면 안 됩니다. 그래도 최신 Claude 모델은 쓰고 싶어요." 금융·공공·의료 분야 고객을 상대하다 보면 이 요구는 더 이상 예외가 아니라 기본값에 가까워지고 있습니다. 지금까지 답은 세 가지뿐이었습니다 — 국내 리전의 Bedrock을 쓰거나, PrivateLink로 트래픽을 감추거나, 자체 호스팅 오픈소스 모델로 타협하거나. 셋 다 결국 AWS 리전 어딘가를 거치거나, 최신 프런티어 모델 성능을 포기한다는 전제를 깔고 있었습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">AWS와 Anthropic이 공개한 <b>AI Factories</b>는 이 전제 자체를 바꿉니다. 고객이 데이터센터의 공간과 전력만 제공하면, AWS가 Trainium 가속기와 NVIDIA GPU로 구성된 전용 하드웨어를 그 안에 직접 설치·운영하고, 그 위에서 Claude Opus·Sonnet·Haiku가 완전히 고객 시설 내부에서 추론을 수행합니다. 고객 인프라 안에서 Claude 에이전트를 직접 구동하는 <b>Managed Agents for Bedrock</b>도 함께 프리뷰로 공개됐습니다. 문제는 이게 기존 VPC 경유 접근과 뭐가 다르고, 언제 이 비용과 복잡도를 감수할 가치가 있는가입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-06-aws-ai-factories-claude-onpremises-isolation-design-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">기존 두 경로는 결국 같은 곳에서 갈립니다 — 요청이 사내망을 떠나 AWS가 운영하는 물리 시설까지 도달해야 모델을 만납니다. PrivateLink는 인터넷 구간을 감추고 트래픽을 사설망처럼 보이게 할 뿐, 프롬프트가 물리적으로 고객 건물 밖으로 나간다는 사실 자체는 바뀌지 않습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">AI Factories는 이 경계를 고객의 건물 안으로 통째로 옮깁니다. 전용 랙이 고객 데이터센터에 물리적으로 설치되고, 추론은 그 랙 안에서 끝납니다. 이걸 가능하게 하는 핵심이 새 버전의 Nitro 하드웨어인 <b>Nitro v7</b>입니다 — 모델 가중치와 추론 연산을 암호화된 엔클레이브 안에 가둬, 모델 제공자도 AWS 운영자 자신도 고객의 프롬프트·출력·업로드 데이터에 접근할 수 없다고 주장합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">기준</th><th style="border:1px solid #ddd; padding:8px;">퍼블릭 Bedrock API</th><th style="border:1px solid #ddd; padding:8px;">PrivateLink 경유</th><th style="border:1px solid #ddd; padding:8px;">AI Factories 온프레미스</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">데이터 물리 위치</td><td style="border:1px solid #ddd; padding:8px;">AWS 리전</td><td style="border:1px solid #ddd; padding:8px;">AWS 리전(사설 경로)</td><td style="border:1px solid #ddd; padding:8px;">고객 데이터센터 내부</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">모델 성능</td><td style="border:1px solid #ddd; padding:8px;">최신 Claude 그대로</td><td style="border:1px solid #ddd; padding:8px;">최신 Claude 그대로</td><td style="border:1px solid #ddd; padding:8px;">최신 Claude 그대로</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">모델 업데이트 주기</td><td style="border:1px solid #ddd; padding:8px;">즉시 반영</td><td style="border:1px solid #ddd; padding:8px;">즉시 반영</td><td style="border:1px solid #ddd; padding:8px;">AWS 출하 주기에 종속</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">격리 증명 책임</td><td style="border:1px solid #ddd; padding:8px;">AWS 신뢰</td><td style="border:1px solid #ddd; padding:8px;">AWS 신뢰</td><td style="border:1px solid #ddd; padding:8px;">고객이 직접 검증해야 함</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">핵심 분기점은 "모델 제공자도 접근할 수 없어야 한다"는 요구가 진짜로 있는가입니다. 단순히 리전을 국내로 한정하면 되는 수준이라면 PrivateLink로 충분하고, AI Factories의 전용 하드웨어 투자는 과잉입니다. 반대로 프롬프트의 물리적 소재지 자체가 감사 대상이라면 AI Factories가 유일하게 최신 모델 성능을 포기하지 않는 선택지가 됩니다. 단, 모델 업데이트가 AWS의 하드웨어 출하·설치 주기에 묶인다는 대가를 치릅니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 규제 요구사항을 "리전 제한"과 "제공자 접근 금지"로 먼저 분리합니다. 2) Nitro v7의 격리 주장을 제3자 인증과 레퍼런스 고객 사례로 검증합니다. 3) 전용 랙이 요구하는 전력·냉각·물리보안 요건을 시설팀과 먼저 조율합니다. 4) Managed Agents는 프리뷰임을 전제하고 단일 파일럿 워크로드부터 올립니다. 5) 모델 업데이트 지연을 감수할 SLA를 비즈니스 측과 사전에 합의합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — "격리됐다"는 벤더 주장과 "검증 가능하다"는 사실을 구분해야 합니다. 전용 하드웨어 투자는 공간·전력 계약이 끝난 뒤 되돌리기 어려우므로, 요구사항이 바뀔 가능성까지 미리 의사결정권자에게 알려야 합니다. Claude Fable 등 일부 모델은 국가별 가용성이 다르니 도입 전에 반드시 확인하세요.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">#AWS #AIFactories #Anthropic #온프레미스 #데이터주권</p>
+
+</body>
+</html>
