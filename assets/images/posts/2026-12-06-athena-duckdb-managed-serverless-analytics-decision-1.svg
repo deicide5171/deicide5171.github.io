@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="26" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="#1a1a2e">분석 레이어 세 경로 — 누가 무엇을 상시로 띄워두는가</text>
+
+  <!-- source -->
+  <rect x="300" y="42" width="200" height="40" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="2.2"/>
+  <text x="400" y="67" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1a1a2e">S3 · Iceberg 테이블</text>
+
+  <line x1="360" y1="82" x2="150" y2="110" stroke="#555" stroke-width="2" marker-end="url(#arrowpt)"/>
+  <line x1="400" y1="82" x2="400" y2="110" stroke="#555" stroke-width="2" marker-end="url(#arrowpt)"/>
+  <line x1="440" y1="82" x2="650" y2="110" stroke="#555" stroke-width="2" marker-end="url(#arrowpt)"/>
+
+  <!-- self-hosted duckdb -->
+  <rect x="40" y="110" width="220" height="56" rx="8" fill="#f0f7f4" stroke="#059669" stroke-width="2"/>
+  <text x="150" y="132" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#065f46">셀프호스트 DuckDB</text>
+  <text x="150" y="150" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#065f46">임베디드, 프로세스 직접 운영</text>
+
+  <!-- clickhouse -->
+  <rect x="290" y="110" width="220" height="56" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="2"/>
+  <text x="400" y="132" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1a1a2e">ClickHouse 클러스터</text>
+  <text x="400" y="150" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#1a1a2e">분산 서빙, 상시 클러스터 운영</text>
+
+  <!-- athena duckdb -->
+  <rect x="540" y="110" width="220" height="56" rx="8" fill="#fff7f0" stroke="#ea580c" stroke-width="2.2"/>
+  <text x="650" y="132" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#9a3412">Athena powered by DuckDB</text>
+  <text x="650" y="150" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#9a3412">서버리스, 2026-12 프리뷰</text>
+
+  <line x1="150" y1="166" x2="150" y2="196" stroke="#065f46" stroke-width="2" marker-end="url(#arrowpt)"/>
+  <line x1="400" y1="166" x2="400" y2="196" stroke="#1a1a2e" stroke-width="2" marker-end="url(#arrowpt)"/>
+  <line x1="650" y1="166" x2="650" y2="196" stroke="#9a3412" stroke-width="2" marker-end="url(#arrowpt)"/>
+
+  <rect x="40" y="196" width="220" height="44" rx="8" fill="#fafafa" stroke="#ddd" stroke-width="1"/>
+  <text x="150" y="216" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#333">인스턴스 상시 과금</text>
+  <text x="150" y="232" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#333">간헐 쿼리엔 비용 비효율</text>
+
+  <rect x="290" y="196" width="220" height="44" rx="8" fill="#fafafa" stroke="#ddd" stroke-width="1"/>
+  <text x="400" y="216" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#333">클러스터 상시 과금</text>
+  <text x="400" y="232" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#333">고빈도·저지연에 강함</text>
+
+  <rect x="540" y="196" width="220" height="44" rx="8" fill="#fafafa" stroke="#ddd" stroke-width="1"/>
+  <text x="650" y="216" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#333">쿼리 단위 과금</text>
+  <text x="650" y="232" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#333">콜드스타트·리전 제약 있음</text>
+
+  <line x1="150" y1="240" x2="400" y2="282" stroke="#555" stroke-width="1.5" stroke-dasharray="3,3"/>
+  <line x1="400" y1="240" x2="400" y2="282" stroke="#555" stroke-width="1.5" stroke-dasharray="3,3"/>
+  <line x1="650" y1="240" x2="400" y2="282" stroke="#555" stroke-width="1.5" stroke-dasharray="3,3"/>
+
+  <rect x="260" y="282" width="280" height="44" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="2"/>
+  <text x="400" y="309" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1a1a2e">대시보드 · BI · 에이전트</text>
+
+  <rect x="60" y="350" width="680" height="50" rx="8" fill="#fff7f0" stroke="#e08a2e" stroke-width="1.6"/>
+  <text x="400" y="370" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#7c4a12">분기점: 쿼리 빈도가 간헐적이고 Iceberg 통합이 이미 돼 있다면 서버리스가 유리</text>
+  <text x="400" y="388" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#7c4a12">초당 수십 건 이상 지속 트래픽·서브초 지연 요구라면 상시 클러스터가 여전히 안전</text>
+
+  <defs>
+    <marker id="arrowpt" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#555"/>
+    </marker>
+  </defs>
+</svg>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="28" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="bold" fill="#1a1a2e">프롬프트가 지나가는 물리적 경계 — 세 가지 경로 비교</text>
+
+  <!-- client -->
+  <rect x="330" y="44" width="140" height="40" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="2"/>
+  <text x="400" y="69" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1a1a2e">사내 애플리케이션</text>
+
+  <line x1="400" y1="84" x2="150" y2="118" stroke="#555" stroke-width="2" marker-end="url(#arrowpt)"/>
+  <line x1="400" y1="84" x2="400" y2="118" stroke="#555" stroke-width="2" marker-end="url(#arrowpt)"/>
+  <line x1="400" y1="84" x2="650" y2="118" stroke="#555" stroke-width="2" marker-end="url(#arrowpt)"/>
+
+  <!-- public bedrock -->
+  <rect x="40" y="118" width="220" height="56" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+  <text x="150" y="140" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#991b1b">퍼블릭 Bedrock API</text>
+  <text x="150" y="158" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#991b1b">인터넷 경유, AWS 리전 도달</text>
+
+  <!-- privatelink -->
+  <rect x="290" y="118" width="220" height="56" rx="8" fill="#fff7f0" stroke="#ea580c" stroke-width="2"/>
+  <text x="400" y="140" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#9a3412">PrivateLink 경유 Bedrock</text>
+  <text x="400" y="158" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#9a3412">사설 경로, 그래도 AWS 리전 도달</text>
+
+  <!-- ai factories -->
+  <rect x="540" y="118" width="220" height="56" rx="8" fill="#f0f7f4" stroke="#059669" stroke-width="2.2"/>
+  <text x="650" y="140" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#065f46">AI Factories 온프레미스</text>
+  <text x="650" y="158" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#065f46">고객 데이터센터 내부에서 추론 종료</text>
+
+  <line x1="150" y1="174" x2="150" y2="206" stroke="#991b1b" stroke-width="2" marker-end="url(#arrowpt)"/>
+  <line x1="400" y1="174" x2="400" y2="206" stroke="#9a3412" stroke-width="2" marker-end="url(#arrowpt)"/>
+  <line x1="650" y1="174" x2="650" y2="206" stroke="#065f46" stroke-width="2" marker-end="url(#arrowpt)"/>
+
+  <rect x="40" y="206" width="220" height="40" rx="8" fill="#fafafa" stroke="#ddd" stroke-width="1"/>
+  <text x="150" y="230" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#333">AWS 리전 내부에서 추론</text>
+
+  <rect x="290" y="206" width="220" height="40" rx="8" fill="#fafafa" stroke="#ddd" stroke-width="1"/>
+  <text x="400" y="230" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#333">AWS 리전 내부에서 추론</text>
+
+  <rect x="540" y="206" width="220" height="60" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+  <text x="650" y="226" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#065f46">Nitro v7 격리 엔클레이브</text>
+  <text x="650" y="242" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#065f46">모델 제공자·AWS도</text>
+  <text x="650" y="256" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#065f46">프롬프트 접근 불가 주장</text>
+
+  <line x1="150" y1="246" x2="150" y2="300" stroke="#991b1b" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <line x1="400" y1="246" x2="400" y2="300" stroke="#9a3412" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <line x1="650" y1="266" x2="650" y2="300" stroke="#065f46" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+  <rect x="60" y="300" width="680" height="50" rx="8" fill="#fff7f0" stroke="#e08a2e" stroke-width="1.6"/>
+  <text x="400" y="320" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#7c4a12">판단 분기점: "리전 제한"이면 PrivateLink로 충분, "제공자 접근 금지"면 AI Factories만 충족</text>
+  <text x="400" y="338" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#7c4a12">요구사항을 이 둘로 먼저 분리하지 않으면 과잉 투자 또는 규제 미준수로 이어진다</text>
+
+  <rect x="60" y="368" width="680" height="60" rx="8" fill="#fafafa" stroke="#ddd" stroke-width="1"/>
+  <text x="400" y="390" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#333">대가: AWS 하드웨어 출하·설치 주기에 모델 업데이트가 종속</text>
+  <text x="400" y="408" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#333">퍼블릭 API라면 즉시 받는 모델 개선이 온프레미스에서는 분기 단위로 지연될 수 있다</text>
+
+  <defs>
+    <marker id="arrowpt" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#555"/>
+    </marker>
+  </defs>
+</svg>
