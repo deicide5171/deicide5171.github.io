@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="26" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="#1a1a2e">실외 라우팅 그래프와 실내 IndoorGML 듀얼 그래프의 연결</text>
+
+  <text x="150" y="54" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#333">실외 도로망 그래프</text>
+  <circle cx="60" cy="90" r="7" fill="#4338ca"/>
+  <circle cx="130" cy="110" r="7" fill="#4338ca"/>
+  <circle cx="200" cy="85" r="7" fill="#4338ca"/>
+  <line x1="60" y1="90" x2="130" y2="110" stroke="#4338ca" stroke-width="2"/>
+  <line x1="130" y1="110" x2="200" y2="85" stroke="#4338ca" stroke-width="2"/>
+  <text x="130" y="135" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#312e81">보행로 노드 (OSM 기반)</text>
+
+  <rect x="170" y="165" width="90" height="40" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="2.4"/>
+  <text x="215" y="182" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="bold" fill="#78350f">건물 출입구</text>
+  <text x="215" y="196" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#78350f">좌표 매칭 지점</text>
+
+  <line x1="200" y1="92" x2="215" y2="165" stroke="#999" stroke-width="2" marker-end="url(#a1)"/>
+  <line x1="215" y1="205" x2="215" y2="235" stroke="#b45309" stroke-width="2.4" marker-end="url(#a2)"/>
+
+  <rect x="80" y="235" width="270" height="60" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="2"/>
+  <text x="215" y="256" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#312e81">지하 2층 — primal space</text>
+  <text x="215" y="272" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#312e81">주차구역 셀 · 엘리베이터홀 셀 · 복도 셀</text>
+  <text x="215" y="286" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#312e81">(방·복도를 공간 단위로 분할)</text>
+
+  <line x1="295" y1="265" x2="430" y2="265" stroke="#059669" stroke-width="2.2" stroke-dasharray="4,3" marker-end="url(#a3)"/>
+  <text x="362" y="256" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#065f46">dual space</text>
+
+  <rect x="430" y="235" width="270" height="60" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+  <text x="565" y="256" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#065f46">연결 그래프 (셀 간 통행 가능성)</text>
+  <text x="565" y="272" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#065f46">문·통로로 이어진 셀만 간선으로 연결</text>
+  <text x="565" y="286" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#065f46">이 그래프 위에서 실내 최단경로 계산</text>
+
+  <line x1="565" y1="295" x2="565" y2="330" stroke="#b45309" stroke-width="2.4" marker-end="url(#a2)"/>
+  <text x="620" y="318" text-anchor="start" font-family="sans-serif" font-size="9" fill="#78350f">엘리베이터</text>
+  <text x="620" y="330" text-anchor="start" font-family="sans-serif" font-size="9" fill="#78350f">(수직 이동, 별도 비용)</text>
+
+  <rect x="430" y="330" width="270" height="55" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="565" y="352" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#065f46">3층 — 목적지 셀</text>
+  <text x="565" y="368" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#065f46">같은 듀얼 그래프 구조로 표현</text>
+
+  <rect x="30" y="403" width="740" height="36" rx="8" fill="#f4f4f4" stroke="#ddd" stroke-width="1"/>
+  <text x="400" y="426" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#333">핵심 연결점은 건물 출입구 — 여기서 실외 그래프와 실내 듀얼 그래프가 좌표로 맞물려야 경로가 끊기지 않는다</text>
+
+  <defs>
+    <marker id="a1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#999"/></marker>
+    <marker id="a2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b45309"/></marker>
+    <marker id="a3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#059669"/></marker>
+  </defs>
+</svg>
