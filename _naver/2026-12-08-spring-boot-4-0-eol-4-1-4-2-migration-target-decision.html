@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>"버전만 맞추면 되는 거 아니었어요?" — Spring Boot 4.0 EOL 임박, 4.1과 4.2 중 어디로 갈아탈지 정하기</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">"버전만 맞추면 되는 거 아니었어요?" — Spring Boot 4.0 EOL 임박, 4.1과 4.2 중 어디로 갈아탈지 정하기</div>
+<p style="font-size:14px; color:#999;">STACK</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — Spring Boot 4.0의 오픈소스 지원이 2026년 12월 31일로 끝납니다. "그때 올렸던 4.0을 유지보수 중인데, 이번엔 또 뭘 해야 하냐"는 질문에는 "4.0에 더 머물 수 없다"는 전제와 "그럼 4.1이냐 4.2냐"는 선택이 같이 따라옵니다. EOL 날짜가 강제하는 긴급도와 두 타겟 라인의 지원 기간 차이를 기준으로 판단 순서를 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 판단이 필요한가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"Spring Boot 4.0으로 올린 지 얼마 안 됐는데, 이번엔 또 버전을 올리라는 거예요?" 2026년 10월 Spring Boot 4.0으로 넘어온 팀이라면 이런 반응이 당연합니다. 하지만 공식 지원 일정은 이 반응과 무관하게 흘러갑니다. Spring Boot 4.0 라인의 오픈소스 지원은 2026년 12월 31일에 끝나고, 같은 날 Spring Security 7.0과 Spring Data 2025.1의 OSS 지원도 함께 종료됩니다. 이미 공개된 CVE 하나(Cloud Foundry 자동 설정이 기본 서블릿 보안을 무력화하는 결함)는 4.0 라인에 무료로 패치됐지만, EOL 이후 같은 등급의 결함이 또 나오면 4.0에 남은 팀은 상용 유상 지원을 사거나 패치 없이 노출된 채로 버텨야 합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">문제는 "그럼 4.1로 가자"가 끝이 아니라는 데 있습니다. Spring Boot 4.1은 2027년 7월 31일까지, 4.2는 2027년 12월 31일까지 OSS 지원이 이어집니다. 두 라인 다 4.0의 EOL 압박에서는 벗어나지만, 지원 종료 시점이 5개월 차이 난다는 건 다음 강제 이전까지 얼마나 시간을 벌 수 있는가가 다르다는 뜻입니다. 게다가 4.2는 2026년 10월에야 첫 릴리스 후보가 나온 최신 라인이라 4.1보다 운영 검증 기간이 짧습니다. "버전만 맞추면 된다"는 요구는 실제로는 EOL이라는 마감 시한 안에서 지원 기간과 안정성 사이의 트레이드오프를 어느 쪽으로 가져갈 것인가라는 판단으로 번역됩니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-08-spring-boot-4-0-eol-4-1-4-2-migration-target-decision-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">이 판단은 단일 애플리케이션의 버전 문자열 하나가 아니라, 그 애플리케이션이 의존하는 지원 수명 체인 전체에 걸립니다. Spring Boot 버전은 Spring Framework·Security·Data·Hibernate 버전을 한 묶음으로 끌고 오고, 그 묶음 전체의 OSS 지원 종료일이 가장 짧은 구성요소에 맞춰집니다. Boot만 4.1로 올리고 Security를 7.0에 묶어 두면, Boot는 2027년 7월까지 지원받아도 Security는 지원이 끊겨 전체 보안 패치 체인이 끊어진 상태가 됩니다.</p>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">구분</th><th style="border:1px solid #ddd; padding:8px;">4.0</th><th style="border:1px solid #ddd; padding:8px;">4.1</th><th style="border:1px solid #ddd; padding:8px;">4.2</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">OSS 지원 종료</td><td style="border:1px solid #ddd; padding:8px;">2026-12-31</td><td style="border:1px solid #ddd; padding:8px;">2027-07-31</td><td style="border:1px solid #ddd; padding:8px;">2027-12-31</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">운영 검증</td><td style="border:1px solid #ddd; padding:8px;">가장 길다</td><td style="border:1px solid #ddd; padding:8px;">중간</td><td style="border:1px solid #ddd; padding:8px;">가장 짧다</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">선택지</th><th style="border:1px solid #ddd; padding:8px;">장점</th><th style="border:1px solid #ddd; padding:8px;">한계</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">4.1로 전환</td><td style="border:1px solid #ddd; padding:8px;">운영 검증 기간이 길어 리스크 낮음</td><td style="border:1px solid #ddd; padding:8px;">2027년 7월 다시 전환 강제, 주기 짧아짐</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">4.2로 전환</td><td style="border:1px solid #ddd; padding:8px;">다음 전환까지 5개월 더 여유</td><td style="border:1px solid #ddd; padding:8px;">신생 라인, 운영 사례 적음</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">4.0 유지 + 상용 연장 지원</td><td style="border:1px solid #ddd; padding:8px;">당장의 전환 작업 회피</td><td style="border:1px solid #ddd; padding:8px;">비용 발생, 문제를 미루는 것일 뿐</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">실질적으로 경쟁하는 선택지는 4.1과 4.2 둘뿐입니다. 변경이 잦고 롤백이 쉬운 서비스라면 4.2로 한 번에 가서 지원 기간을 최대한 벌어도 됩니다. 변경 승인 절차가 무거운 레거시 서비스라면, 운영 검증이 더 쌓인 4.1을 골라 리스크를 줄이는 쪽이 합리적입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 현재 운영 중인 Boot·Security·Data·Hibernate 버전 조합을 전수 조사하고 각각의 OSS 지원 종료일을 확인합니다. 2) 서비스의 변경 승인 주기와 롤백 난이도를 기준으로 4.1·4.2 중 후보를 좁힙니다. 3) 스테이징 환경에 후보 버전을 올려 CI 전체를 통과시킵니다. 4) EOL 전에 전환을 끝낼 수 없다면 임시 방어선을 먼저 확보합니다. 5) 전환 후에는 다음 EOL 날짜를 캘린더에 미리 등록해 둡니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<pre style="background-color:#f4f4f4; padding:14px; font-family:monospace; font-size:13px; overflow-x:auto; white-space:pre-wrap;">./gradlew dependencies --configuration runtimeClasspath | grep -E "spring-boot|spring-security|spring-data|hibernate-core"</pre>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — "버전만 올리면 된다"는 기대는 Spring Boot 4.x 라인에서는 통하지 않습니다. Framework·Hibernate·Jackson이 한 묶음으로 따라오므로 타겟 버전의 breaking change를 반드시 확인하세요. EOL 날짜는 "그날 갑자기 위험해진다"가 아니라 "그날부터 무상 패치가 끊긴다"는 뜻입니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">#SpringBoot #EOL #마이그레이션 #버전전략 #보안패치</p>
+
+</body>
+</html>
