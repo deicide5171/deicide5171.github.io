@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>에이전트에게 '우리 회사 용어'를 알려주기 — AWS Context가 보여주는 비즈니스 컨텍스트 레이어의 자리</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">에이전트에게 '우리 회사 용어'를 알려주기 — AWS Context가 보여주는 비즈니스 컨텍스트 레이어의 자리</div>
+<p style="font-size:14px; color:#999;">시스템 설계</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — '에이전트가 순매출이 뭐냐고 물으면 우리 회사 정의대로 일관되게 답하게 해주세요'라는 요구는 RAG로 문서만 검색해서는 풀리지 않습니다. 2026년 12월 1일 정식 출시된 AWS Context가 들고 나온 '비즈니스 용어·계산식·규칙 그래프'가 RAG와 도구 호출 사이 어디에 들어가는 세 번째 레이어인지, 직접 구축과 매니지드 도입의 경계를 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 판단이 필요한가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"에이전트가 '활성 사용자'나 '순매출' 같은 용어를 물어보면 우리 회사 정의대로 답하게 해주세요." 겉보기엔 간단한 요구지만, 실제로 붙여 보면 부서마다 "활성 사용자"의 정의가 다르고, "순매출"에 환불을 뺄지 환율 조정을 거칠지도 팀마다 제각각인 경우가 흔합니다. 이걸 RAG로 풀면 사내 문서 여러 개를 검색해 그럴듯한 답을 만들어내지만, 질문을 조금만 바꿔도 다른 문서가 검색돼 다른 답이 나옵니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">2026년 12월 1일 정식 출시된 AWS Context는 이 틈을 정면으로 겨냥합니다. 비즈니스 용어·계산식·규칙을 그래프로 만들어 두고, 에이전트가 이를 MCP 도구로 질의하게 합니다. 아마존 내부에서는 이 그래프 도입으로 에이전트가 올바른 대시보드를 찾는 비율이 40% 올랐고, 한 은행 사례에서는 정확도가 89%에서 97%까지 올라갔다고 보고했습니다. 다만 이게 <b>RAG를 대체하는 새 기술이라기보다, 이미 쓰고 있는 RAG·도구 호출 사이에 끼워 넣어야 할 세 번째 레이어</b>라는 점을 먼저 짚어야 지금 이걸 들여야 하는지 판단할 수 있습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-09-aws-context-business-semantic-layer-design-post-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">에이전트가 질문을 받으면 세 경로 중 하나로 답을 찾아야 합니다. 서술적 질문은 RAG가 맞고, 지금 이 순간의 구조화된 값은 도구 호출이 맞습니다. 그런데 "순매출의 정의가 뭐고 지금 값은 얼마인가" 같은 질문은 둘 다 아닙니다 — 정의 자체는 조직이 합의한 고정된 규칙이고, 그 규칙을 실제 데이터에 적용한 계산값은 매번 바뀝니다. 비즈니스 컨텍스트 그래프는 바로 이 자리, 합의된 정의·계산식을 보관하고 실제 데이터 소스에 규칙을 적용해 반환하는 중개 계층으로 들어갑니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">방식</th><th style="border:1px solid #ddd; padding:8px;">도입 속도</th><th style="border:1px solid #ddd; padding:8px;">한계</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">RAG로 문서 검색만</td><td style="border:1px solid #ddd; padding:8px;">빠름</td><td style="border:1px solid #ddd; padding:8px;">질문 표현 따라 다른 문서, 수치 정확도 보장 안 됨</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">자체 지식그래프 구축</td><td style="border:1px solid #ddd; padding:8px;">느림</td><td style="border:1px solid #ddd; padding:8px;">구축·유지보수 인력 상시 필요</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">매니지드 컨텍스트 그래프</td><td style="border:1px solid #ddd; padding:8px;">중간</td><td style="border:1px solid #ddd; padding:8px;">지원 소스·벤더 생태계에 결합</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">도구 정의에 규칙 하드코딩</td><td style="border:1px solid #ddd; padding:8px;">빠름</td><td style="border:1px solid #ddd; padding:8px;">용어 늘수록 규칙이 코드 전역에 흩어짐</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">핵심 판단 기준은 "지표·용어가 자주 바뀌는가"와 "그 정의를 틀리면 실제 피해가 큰가"입니다. 둘 다 높으면서 조직이 이미 해당 데이터 소스를 쓰고 있다면 매니지드 쪽이 자체 구축보다 합리적입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 전사 전체가 아니라 핵심 지표 5~10개부터 시작합니다. 2) 계산식에 버전 관리를 겁니다. 3) 정의를 승인하는 리뷰 절차부터 세웁니다. 4) 데이터 소스 연결은 이미 구조화된 곳부터 합니다. 5) MCP 도구로 노출한 뒤 적용 전후 정확도를 측정합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<pre style="background-color:#f4f4f4; padding:14px; font-family:monospace; font-size:13px; overflow-x:auto; white-space:pre-wrap;">term: net_revenue
+definition_ko: "순매출 — 총매출에서 환불·취소를 차감한 값"
+formula: "gross_revenue - refunds - cancellations"
+owner_team: finance
+review_status: approved
+last_reviewed: 2026-12-01
+source: redshift.sales_mart</pre>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — RAG를 걷어내는 게 아니라 역할을 나누는 것입니다. 리뷰 절차 없이 자동 생성된 정의를 그대로 그래프에 반영하면, 틀린 계산식 하나가 모든 에이전트 응답에 똑같이 퍼질 수 있습니다. 매니지드 서비스를 들였다고 모든 데이터 소스가 자동으로 편입되는 것도 아닙니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">#시맨틱레이어 #AI에이전트 #지식그래프 #AWSContext #데이터아키텍처</p>
+
+</body>
+</html>
