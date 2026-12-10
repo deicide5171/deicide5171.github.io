@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>"지도 배경이 어느 날 하얗게 변했어요" — Esri 레거시 베이스맵·인구통계 레이어 폐기가 긋는 의존성 점검 경계</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">"지도 배경이 어느 날 하얗게 변했어요" — Esri 레거시 베이스맵·인구통계 레이어 폐기가 긋는 의존성 점검 경계</div>
+<p style="font-size:14px; color:#999;">GIS</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — 몇 년 전 ArcGIS Online에서 가져다 쓴 베이스맵·인구통계 레이어가 Esri의 폐기 일정에 따라 2026년 10월부터 단계적으로, 12월부터는 전면적으로 서비스에서 사라집니다. 내가 운영하지 않는 벤더 호스팅 서비스에 대한 암묵적 의존을 어떻게 미리 찾아내고 대비하는지 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 점검이 필요한가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"지도는 멀쩡히 잘 돌아가던 서비스인데, 오늘 아침부터 배경이 통째로 하얗게 떠요." 장애 신고치고는 황당하게 들리지만, 실제로 2026년 하반기 ArcGIS Online을 쓰는 서비스들에서 벌어지고 있는 일입니다. 2020년부터 "성숙 지원(mature support)" 상태였던 Esri의 레거시 베이스맵이 2026년 10월부터 단계적으로 폐기에 들어갔고, Esri가 2026년 11월 공개한 ArcGIS 데이터 노트에 따르면 2026년 12월부터는 다수의 인구통계 맵 서비스와 그에 연결된 맵·레이어 아이템이 서비스에서 완전히 제거됩니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">이 문제는 GeoServer CVE나 PostGIS 메이저 업그레이드 같은 "내가 운영하는 인프라의 EOL"과는 결이 다릅니다. 저런 것들은 패치 일정을 스스로 조율할 수 있지만, ArcGIS Online의 베이스맵·인구통계 레이어는 몇 년 전 프로젝트 초기에 아이템 ID 하나를 지도 초기화 코드에 박아 넣고 그 뒤로 아무도 다시 들여다보지 않는 경우가 흔합니다. 폐기 공지는 Esri 뉴스룸 한구석에 조용히 올라오고, 실제 영향은 벤더의 일정에 따라 내가 아무것도 바꾸지 않았는데도 어느 날 갑자기 터집니다. <b>"내가 고칠 수 없는 의존성의 EOL을 어떻게 미리 찾아내고 대비하는가"</b>가 이 글의 핵심입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-10-arcgis-legacy-basemap-demographic-retirement-dependency-design-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">겉보기엔 단순한 구조입니다. 우리 앱의 지도 초기화 코드가 ArcGIS Online에 호스팅된 베이스맵이나 인구통계 레이어 서비스를 아이템 ID로 호출하고, 그 응답을 그대로 지도 위에 그립니다. 문제는 이 호출이 코드베이스 어디에 있는지, 어떤 아이템 ID에 의존하는지가 대개 문서화돼 있지 않다는 점입니다. 담당자가 바뀌고 리팩터링을 몇 번 거치면, 지도 라이브러리 설정 객체 안에 상수 문자열로만 남아 아무도 그 정체를 모르는 상태가 됩니다. <b>"폐기 공지"에서 "우리 코드"로 가는 화살표는 저절로 생기지 않습니다</b> — 누군가 의식적으로 공지를 읽고 코드와 대조해야만 연결됩니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">선택지</th><th style="border:1px solid #ddd; padding:8px;">장점</th><th style="border:1px solid #ddd; padding:8px;">단점</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">동급 신규 아이템으로 교체</td><td style="border:1px solid #ddd; padding:8px;">전환 비용 최소, 빠른 대응</td><td style="border:1px solid #ddd; padding:8px;">다음 폐기 주기에 또 반복됨</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">자체 호스팅 전환(MapLibre+오픈 베이스맵)</td><td style="border:1px solid #ddd; padding:8px;">벤더 EOL 리스크 완전 제거</td><td style="border:1px solid #ddd; padding:8px;">초기 구축·운영 부담 큼</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">Esri 최신 유료 티어 승격</td><td style="border:1px solid #ddd; padding:8px;">벤더 지원 수명 확보</td><td style="border:1px solid #ddd; padding:8px;">구독 비용 증가, 다음 사이클 또 옴</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">가장 쉽게 빠지는 함정은 "일단 동급 신규 아이템으로 바꿔치기만 하고 넘어가는" 선택을 해결이라고 착각하는 것입니다. 이는 다음 폐기 주기를 미루는 것일 뿐, 벤더 호스팅 편의 레이어에 대한 암묵적 의존 자체는 그대로 남습니다. 자체 호스팅 전환이 정당화되는 기준은 비용이 아니라 <b>반복 빈도</b>입니다 — 같은 종류의 폐기 공지를 이미 두 번 이상 겪었다면, 세 번째는 자체 구축으로 넘어갈 시점이라고 보는 편이 안전합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 코드베이스 전수 점검부터 합니다. ArcGIS REST 엔드포인트와 포털 아이템 ID를 grep으로 모두 추출합니다. 2) Esri의 폐기 공지·마이그레이션 가이드와 추출한 아이템 ID를 하나씩 대조합니다. 3) 폐기 전 스테이징 환경에서 먼저 해당 서비스 호출을 끊어 보고 영향 범위를 눈으로 확인합니다. 4) 이번 건으로 끝내지 않고, 외부 벤더 호스팅 서비스 의존성 목록을 문서로 만들어 분기마다 점검하는 루틴으로 만듭니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<pre style="background-color:#f4f4f4; padding:14px; font-family:monospace; font-size:13px; overflow-x:auto; white-space:pre-wrap;">// 코드베이스에서 ArcGIS Online 호스팅 서비스 의존성 전수 점검
+grep -rnE "arcgis\.com/.*rest/services|portalItems/[a-f0-9]{32}" \
+  --include="*.{js,ts,py,json}" src/ config/</pre>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — 폐기 공지는 "Deprecated"와 "Retired"를 구분해서 읽어야 합니다. Deprecated는 아직 동작하지만 신규 기능이 멈춘 상태, Retired는 특정 날짜 이후 응답 자체가 사라지는 상태입니다. 인구통계 레이어는 베이스맵보다 조용히 사라집니다 — 에러 로그 없이 "그냥 아무것도 안 보이는" 형태라 발견이 늦어지기 쉽습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">#ArcGIS #Esri #베이스맵 #벤더의존성 #서비스폐기 #GIS운영</p>
+
+</body>
+</html>
