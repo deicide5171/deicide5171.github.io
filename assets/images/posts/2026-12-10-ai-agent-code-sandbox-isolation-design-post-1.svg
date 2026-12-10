@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="26" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="bold" fill="#1a1a2e">에이전트가 생성한 코드는 어디서, 무엇에 손댄 채로 실행되는가</text>
+
+  <rect x="300" y="50" width="200" height="46" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="2"/>
+  <text x="400" y="69" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#312e81">사용자 요청</text>
+  <text x="400" y="85" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#312e81">"이 데이터 분석해서 차트로"</text>
+
+  <line x1="400" y1="96" x2="400" y2="130" stroke="#999" stroke-width="2" marker-end="url(#arrow1)"/>
+
+  <rect x="260" y="130" width="280" height="46" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+  <text x="400" y="149" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#1e293b">에이전트 오케스트레이터</text>
+  <text x="400" y="165" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#1e293b">분석 코드 생성 → run_code 도구 호출</text>
+
+  <line x1="400" y1="176" x2="400" y2="206" stroke="#999" stroke-width="2" marker-end="url(#arrow1)"/>
+
+  <rect x="90" y="206" width="620" height="170" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2.6" stroke-dasharray="6,3"/>
+  <text x="400" y="226" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#78350f">샌드박스 경계 — 격리 기술이 결정하는 영역</text>
+
+  <rect x="112" y="240" width="170" height="60" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.6"/>
+  <text x="197" y="260" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="bold" fill="#78350f">실행 런타임</text>
+  <text x="197" y="275" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#78350f">컨테이너 / gVisor /</text>
+  <text x="197" y="287" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#78350f">Firecracker microVM</text>
+
+  <rect x="315" y="240" width="170" height="60" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.6"/>
+  <text x="400" y="260" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="bold" fill="#78350f">마운트된 데이터</text>
+  <text x="400" y="275" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#78350f">원본 아님, 읽기전용</text>
+  <text x="400" y="287" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#78350f">스냅샷/복사본만</text>
+
+  <rect x="518" y="240" width="170" height="60" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.6"/>
+  <text x="603" y="260" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="bold" fill="#78350f">네트워크 정책</text>
+  <text x="603" y="275" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#78350f">기본 전면 차단</text>
+  <text x="603" y="287" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#78350f">필요한 egress만 화이트리스트</text>
+
+  <text x="400" y="322" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#78350f">이 세 가지를 무엇으로 채우느냐(관리형 벤더 vs 자체 구축)가 이번 글의 트레이드오프</text>
+  <text x="400" y="340" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#78350f">콜드스타트·지속성·비용은 벤더 발표가 아니라 직접 재서 판단해야 한다</text>
+  <text x="400" y="358" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#b45309">E2B · Daytona · Modal · Vercel Sandbox · 자체 Kata Containers</text>
+
+  <line x1="400" y1="376" x2="400" y2="400" stroke="#059669" stroke-width="2.2" marker-end="url(#arrowg)"/>
+
+  <rect x="230" y="400" width="340" height="36" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="400" y="423" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#065f46">결과(stdout·파일·에러)만 에이전트로 복귀 → 사용자 응답</text>
+
+  <defs>
+    <marker id="arrow1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#999"/>
+    </marker>
+    <marker id="arrowg" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#059669"/>
+    </marker>
+  </defs>
+</svg>
