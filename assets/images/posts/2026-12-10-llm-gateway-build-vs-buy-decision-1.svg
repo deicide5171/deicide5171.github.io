@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect x="0" y="0" width="800" height="450" fill="#ffffff"/>
+
+  <!-- App -->
+  <rect x="30" y="190" width="130" height="70" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+  <text x="95" y="220" text-anchor="middle" font-size="15" fill="#1e1b4b">앱 코드</text>
+  <text x="95" y="240" text-anchor="middle" font-size="12" fill="#4338ca">(오케스트레이션)</text>
+
+  <!-- Arrow app -> gateway -->
+  <line x1="160" y1="225" x2="235" y2="225" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Gateway box -->
+  <rect x="240" y="80" width="300" height="290" rx="10" fill="#f0f7f4" stroke="#03c75a" stroke-width="2"/>
+  <text x="390" y="105" text-anchor="middle" font-size="16" font-weight="bold" fill="#047857">LLM 게이트웨이</text>
+
+  <rect x="260" y="120" width="120" height="50" rx="6" fill="#ffffff" stroke="#10b981" stroke-width="1.5"/>
+  <text x="320" y="142" text-anchor="middle" font-size="12" fill="#065f46">라우팅 · 폴백</text>
+  <text x="320" y="158" text-anchor="middle" font-size="11" fill="#065f46">(장애 시 전환)</text>
+
+  <rect x="400" y="120" width="120" height="50" rx="6" fill="#ffffff" stroke="#10b981" stroke-width="1.5"/>
+  <text x="460" y="142" text-anchor="middle" font-size="12" fill="#065f46">캐싱</text>
+  <text x="460" y="158" text-anchor="middle" font-size="11" fill="#065f46">(응답 재사용)</text>
+
+  <rect x="260" y="185" width="120" height="50" rx="6" fill="#ffffff" stroke="#10b981" stroke-width="1.5"/>
+  <text x="320" y="207" text-anchor="middle" font-size="12" fill="#065f46">팀별 예산</text>
+  <text x="320" y="223" text-anchor="middle" font-size="11" fill="#065f46">(지출 한도)</text>
+
+  <rect x="400" y="185" width="120" height="50" rx="6" fill="#ffffff" stroke="#10b981" stroke-width="1.5"/>
+  <text x="460" y="207" text-anchor="middle" font-size="12" fill="#065f46">관측가능성</text>
+  <text x="460" y="223" text-anchor="middle" font-size="11" fill="#065f46">(로그·지표)</text>
+
+  <text x="390" y="270" text-anchor="middle" font-size="12" fill="#047857">자체구축: LiteLLM</text>
+  <text x="390" y="290" text-anchor="middle" font-size="12" fill="#047857">관리형: Portkey · OpenRouter</text>
+
+  <!-- Arrow gateway -> providers -->
+  <line x1="540" y1="225" x2="610" y2="225" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Providers -->
+  <rect x="615" y="130" width="155" height="55" rx="8" fill="#fef3e7" stroke="#d97706" stroke-width="2"/>
+  <text x="692" y="162" text-anchor="middle" font-size="13" fill="#92400e">Anthropic</text>
+
+  <rect x="615" y="195" width="155" height="55" rx="8" fill="#fef3e7" stroke="#d97706" stroke-width="2"/>
+  <text x="692" y="227" text-anchor="middle" font-size="13" fill="#92400e">OpenAI</text>
+
+  <rect x="615" y="260" width="155" height="55" rx="8" fill="#fef3e7" stroke="#d97706" stroke-width="2"/>
+  <text x="692" y="292" text-anchor="middle" font-size="13" fill="#92400e">오픈웨이트 모델</text>
+
+  <!-- Eval harness, separate, watching gateway output -->
+  <rect x="260" y="385" width="260" height="50" rx="8" fill="#fff7f0" stroke="#ea580c" stroke-width="2"/>
+  <text x="390" y="406" text-anchor="middle" font-size="13" fill="#9a3412" font-weight="bold">자체 Eval 하네스</text>
+  <text x="390" y="423" text-anchor="middle" font-size="11" fill="#9a3412">(품질 저하를 숫자로 감시 — 게이트웨이가 대신해주지 않음)</text>
+  <line x1="390" y1="385" x2="390" y2="370" stroke="#ea580c" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrow-orange)"/>
+
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#64748b"/>
+    </marker>
+    <marker id="arrow-orange" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#ea580c"/>
+    </marker>
+  </defs>
+</svg>
