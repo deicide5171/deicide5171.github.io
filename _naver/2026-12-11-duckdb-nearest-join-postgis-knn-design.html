@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>"주변 매장 3곳만 가까운 순으로 보여주세요" — DuckDB 2.0 NEAREST JOIN과 PostGIS KNN, 어디서 풀 것인가</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">"주변 매장 3곳만 가까운 순으로 보여주세요" — DuckDB 2.0 NEAREST JOIN과 PostGIS KNN, 어디서 풀 것인가</div>
+<p style="font-size:14px; color:#999;">GIS</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — 같은 "가까운 순 3곳" 요구사항도 매장 데이터가 운영 DB에 있는지 데이터 레이크에 있는지에 따라 답이 달라집니다. DuckDB 2.0의 NEAREST JOIN과 PostGIS의 성숙한 KNN 연산자를 어떤 기준으로 가를지 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 판단이 필요한가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">기획자가 "지도에서 내 위치 기준으로 가까운 매장 3곳만 정렬해서 보여주세요"라고 말하면, 이건 공간 데이터베이스가 전통적으로 잘 풀어온 <b>최근접 이웃(KNN) 질의</b>로 바로 번역됩니다. 지금까지 이 질문에 대한 사실상 표준 답은 PostGIS의 GiST 인덱스와 <b>&lt;-&gt;</b> 연산자였습니다. 매장 좌표가 운영 데이터베이스 안에 있고, 사용자 요청마다 실시간으로 답해야 하는 API라면 이 조합을 의심할 이유가 없었습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">문제는 매장·POI 데이터가 점점 더 운영 DB가 아니라 S3 같은 객체 스토리지 위 GeoParquet 형태로 쌓이는 경우가 늘고 있다는 점입니다. 분석팀이 매주 "상권별로 경쟁 매장과의 거리 분포를 다시 뽑아 달라"고 요청할 때마다 그 데이터를 다시 PostGIS로 적재하는 건 배관 비용이 큽니다. DuckDB 2.0.0 LTS는 이 지점을 정면으로 건드립니다. 벡터·임베딩 유사도 검색을 겨냥해 top-k 질의를 조인 구문 하나로 표현하는 <b>NEAREST JOIN</b>을 코어에 추가했고, 이 구문은 거리 함수만 바꾸면 지오메트리 거리에도 그대로 적용됩니다. 여기에 S3 비동기 읽기가 기본으로 켜지면서 객체 스토리지 위 데이터를 직접 읽는 속도도 눈에 띄게 빨라졌습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-11-duckdb-nearest-join-postgis-knn-design-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">같은 "가까운 순 3곳" 요구사항이라도 데이터가 어디서 들어오고 어디로 나가는지에 따라 전혀 다른 두 경로를 탑니다. 한쪽은 앱 서버가 사용자 요청을 받아 PostGIS에 실시간 질의를 던지고 GiST 인덱스를 타고 들어가 결과를 바로 응답으로 돌려주는 경로입니다. 다른 한쪽은 배치나 분석 잡이 S3 위 GeoParquet를 DuckDB로 직접 읽어 집계·리포트를 만들어내는 경로입니다. 매장 좌표가 갱신되면 운영 DB에 먼저 쓰이고, 그 스냅샷이 주기적으로 GeoParquet로 내보내져 분석 경로로 흘러갑니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">기준</th><th style="border:1px solid #ddd; padding:8px;">PostGIS &lt;-&gt; + GiST</th><th style="border:1px solid #ddd; padding:8px;">DuckDB 2.0 NEAREST JOIN</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">데이터 위치</td><td style="border:1px solid #ddd; padding:8px;">운영 데이터베이스 안</td><td style="border:1px solid #ddd; padding:8px;">객체 스토리지 위 GeoParquet</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">질의 성격</td><td style="border:1px solid #ddd; padding:8px;">사용자 요청당 실시간 응답</td><td style="border:1px solid #ddd; padding:8px;">배치·분석·리포트성 집계</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">인덱스 성숙도</td><td style="border:1px solid #ddd; padding:8px;">수십 년간 검증된 GiST</td><td style="border:1px solid #ddd; padding:8px;">2.0에 갓 들어온 신규 구문</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">동시 트래픽</td><td style="border:1px solid #ddd; padding:8px;">OLTP 동시 요청 설계</td><td style="border:1px solid #ddd; padding:8px;">단일 노드 분석 엔진</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">운영 부담</td><td style="border:1px solid #ddd; padding:8px;">DB 서버·인덱스 유지보수 필요</td><td style="border:1px solid #ddd; padding:8px;">서버 없이 파일만 읽어도 동작</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">가장 먼저 확인할 축은 "이 질의가 사용자 요청마다 실시간으로 돌아야 하는가"입니다. 그렇다면 PostGIS를 의심할 이유가 없습니다. 반대로 분석팀이 가끔 돌리는 집계성 질의를 위해 매번 PostGIS에 데이터를 밀어넣고 있었다면, 이미 데이터 레이크에 있는 원본을 DuckDB로 바로 읽는 쪽이 배관을 하나 줄여 줍니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<pre style="background-color:#f4f4f4; padding:14px; font-family:monospace; font-size:13px; overflow-x:auto; white-space:pre-wrap;">-- PostGIS: 특정 지점에서 가까운 순 3곳 (GiST 인덱스 활용)
+SELECT name, geom &lt;-&gt; ST_SetSRID(ST_MakePoint(:lon, :lat), 4326) AS dist
+FROM stores
+ORDER BY geom &lt;-&gt; ST_SetSRID(ST_MakePoint(:lon, :lat), 4326)
+LIMIT 3;</pre>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<pre style="background-color:#f4f4f4; padding:14px; font-family:monospace; font-size:13px; overflow-x:auto; white-space:pre-wrap;">-- DuckDB 2.0: NEAREST JOIN으로 top-k 거리 조인 표현 (개념 예시, 문법은 버전마다 바뀔 수 있음)
+SELECT s.name, ST_Distance(s.geom, p.geom) AS dist
+FROM stores AS s
+NEAREST 3 JOIN points_of_interest AS p
+ON TRUE
+ORDER BY dist;</pre>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">두 번째 코드는 공개된 2.0 프리뷰 자료를 바탕으로 한 개념적 예시입니다. NEAREST JOIN은 원래 벡터·임베딩 유사도 검색을 겨냥해 추가된 구문이라 지오메트리 거리 함수와 조합하는 패턴은 아직 커뮤니티 수준의 활용 사례가 더 많고, 정식 문법은 릴리스가 거듭되며 조정될 여지가 있습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 질의의 성격부터 가릅니다. 실시간 API 경로인지, 야간 배치나 분석 리포트인지 먼저 분리합니다. 2) 실시간 API 경로는 PostGIS를 기본값으로 유지합니다. 3) 데이터가 이미 데이터 레이크에 있다면 DuckDB 경로를 소규모로 먼저 검증합니다. 같은 매장 샘플에 대해 두 결과를 나란히 비교해 정확도와 성능 차이를 수치로 확인합니다. 4) 신규 SQL 구문은 버전을 고정하고 회귀 테스트를 둡니다. 5) 두 경로를 병행한다면 데이터 동기화 주기를 명확히 문서화해 운영 DB와 스냅샷 사이의 지연이 결과 불일치로 이어지지 않도록 합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — NEAREST JOIN은 LTS 릴리스에 들어왔다고 해도 지오메트리 거리와 조합하는 패턴 자체는 아직 신규입니다. 버전 고정과 회귀 테스트 없이 사용자 요청당 실시간 응답 경로에 바로 올리는 건 피해야 합니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">#DuckDB #PostGIS #KNN #GeoParquet #최근접이웃 #GIS</p>
+
+</body>
+</html>
