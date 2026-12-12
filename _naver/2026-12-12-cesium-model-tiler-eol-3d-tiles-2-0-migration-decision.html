@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Model Tiler가 12월 18일부로 완전히 빠진다 — 3D Tiles 2.0 Tech Preview, 지금 올라타도 되는가</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">Model Tiler가 12월 18일부로 완전히 빠진다 — 3D Tiles 2.0 Tech Preview, 지금 올라타도 되는가</div>
+<p style="font-size:14px; color:#999;">GIS</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — Cesium이 12월 4일 릴리스 노트에서 Model Tiler의 종료일을 9월 1일에서 12월 18일로 한 번 더 늦췄지만 이번엔 Self-Hosted 버전에서도 실제로 제거됩니다. 같은 시점 3D Tiles 2.0 출력이 Tech Preview로 열리면서, 지금 쓰던 업로드 경로를 무엇으로 바꾸고 신규 포맷은 언제 올라타야 하는지 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 판단이 필요한가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"드론으로 찍은 설비 하나만 스캔해서, 업로드하면 바로 지도에 얹히게 해주세요." 이런 요구에 그동안 가장 손쉬운 답은 Cesium ion의 <b>Model Tiler</b>였습니다. glTF·OBJ 같은 단일 모델 파일을 그냥 끌어다 놓으면 3D Tiles로 바꿔 줬기 때문에, 데이터 종류를 깊이 따지지 않고도 빠르게 결과물을 낼 수 있었습니다. 그런데 Cesium이 12월 4일 릴리스 노트에서 Model Tiler의 종료일을 올해 9월 1일에서 12월 18일로 다시 미뤘다고 밝혔습니다. 이미 한 번 연기된 일정이라 "또 늦춰지겠지"라고 넘기기 쉽지만, 이번엔 조건이 다릅니다. Cesium ion Self-Hosted의 12월 릴리스가 Model Tiler를 포함하는 마지막 버전이고, 그 뒤 릴리스부터는 아예 빠진다고 못 박았습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">같은 릴리스 노트에서 Cesium ion 타일러들이 선택적으로 <b>3D Tiles 2.0</b>을 출력하는 기능도 Tech Preview로 열렸습니다. 9월에 미리 보인 벡터 타일 지원이 2.0으로 가는 디딤돌이었고, I/ITSEC 2026(11월 30일~12월 3일)에서는 임무 계획·훈련 시뮬레이션용으로 2.0을 쓰는 사례가 발표됐습니다. 요구사항이 "그냥 파일 하나 올려서 3D Tiles로 변환"에서 "어떤 타일러로, 어떤 버전으로 변환할지부터 다시 정해야 하는" 판단 문제로 바뀐 셈입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-12-cesium-model-tiler-eol-3d-tiles-2-0-migration-decision-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">지금까지는 "원본 데이터 → Model Tiler → 3D Tiles 1.1 → Cesium ion 스토리지 → CesiumJS 런타임 로드"라는 단일 경로였습니다. 12월 18일 이후에는 이 경로의 두 번째 단계가 데이터 성격에 따라 갈라집니다. 설계 도면 기반 BIM·CAD 모델은 "BIM/CAD (3D Tiles)" 타일러로, 사진측량 기반 현실 캡처 데이터는 Reality 타일러로 보내야 합니다. Cesium은 이 두 전용 타일러가 같은 포맷을 다뤄도 Model Tiler보다 결과물이 낫다고 공지했습니다. 뒷단에서는 출력 버전이 또 한 번 갈라집니다 — 기존 3D Tiles 1.1은 지금 런타임 코드 그대로 로드되지만, Tech Preview인 2.0은 런타임·생태계 지원이 아직 완성되지 않은 상태로 들어갑니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">경로</th><th style="border:1px solid #ddd; padding:8px;">적합한 데이터</th><th style="border:1px solid #ddd; padding:8px;">현재 상태</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">Model Tiler (기존)</td><td style="border:1px solid #ddd; padding:8px;">임시방편으로 아무 모델이나 업로드</td><td style="border:1px solid #ddd; padding:8px;">12/18 cloud 종료, Self-Hosted도 12월 릴리스 이후 제거</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">BIM/CAD (3D Tiles) 타일러</td><td style="border:1px solid #ddd; padding:8px;">설계 도면 기반 BIM·CAD 모델</td><td style="border:1px solid #ddd; padding:8px;">정식 지원, Model Tiler 대체 1순위</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">Reality 타일러</td><td style="border:1px solid #ddd; padding:8px;">사진측량·레이저 스캔 현실 캡처</td><td style="border:1px solid #ddd; padding:8px;">정식 지원, 타일링 속도·용량 개선판</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">3D Tiles 2.0 출력 옵션</td><td style="border:1px solid #ddd; padding:8px;">벡터 타일·임무 시뮬레이션 등 신규 유스케이스</td><td style="border:1px solid #ddd; padding:8px;">Tech Preview — 사양 변경 가능성 있음</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">축은 두 가지입니다. 데이터 종류에 맞는 전용 타일러로 옮기는 건 선택이 아니라 기한 있는 필수 작업이고, 2.0으로 넘어가는 건 아직 여유를 두고 지켜봐도 되는 별개의 판단입니다. 이 둘을 한 번에 처리하려다 Tech Preview의 불안정성까지 기존 파이프라인 전환에 끌어들이면 안 됩니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 지금 자동화 스크립트나 ion REST API 호출에서 Model Tiler를 지정하는 지점을 전수 조사합니다. 2) 데이터 타입별로 BIM/CAD 타일러 또는 Reality 타일러로 매핑을 바꾸고, 출력이 여전히 3D Tiles 1.1인지 확인합니다. 3) 기존 CesiumJS 런타임 로드 코드가 새 타일러의 출력물을 그대로 읽는지 스테이징에서 검증합니다. 4) Self-Hosted 운영자는 12월 릴리스를 Model Tiler가 포함된 마지막 버전으로 간주하고, 다음 업그레이드 전에 전환을 끝냅니다. 5) 3D Tiles 2.0은 별도 사이드 PoC에서만 먼저 켜 보고, Tech Preview 딱지가 떨어지기 전까지는 운영 파이프라인에 들이지 않습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — 종료일이 한 번 연기된 전적만 믿고 다시 미룰 거라 가정하면 안 됩니다. 이번 공지는 Self-Hosted 릴리스 버전까지 명시해 더 구체적입니다. 패치 노트를 꼼꼼히 안 읽고 그냥 다음 버전으로 업그레이드하면, 코드 변경 없이도 업로드 파이프라인이 조용히 끊길 수 있습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">#Cesium #3DTiles #CesiumIon #디지털트윈 #마이그레이션 #GIS</p>
+
+</body>
+</html>

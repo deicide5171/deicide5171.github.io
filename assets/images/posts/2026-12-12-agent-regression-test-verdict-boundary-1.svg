@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="26" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="#1a1a2e">자연어 테스트 스텝에서 판정까지 — 생성 구간과 재생 구간의 분리</text>
+
+  <rect x="20" y="56" width="160" height="50" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="2"/>
+  <text x="100" y="76" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#312e81">자연어 테스트 스텝</text>
+  <text x="100" y="94" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#312e81">개발자가 의도 기술</text>
+
+  <line x1="180" y1="81" x2="230" y2="81" stroke="#999" stroke-width="2" marker-end="url(#arrow1)"/>
+
+  <rect x="230" y="56" width="160" height="50" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2.4"/>
+  <text x="310" y="76" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#78350f">에이전트 탐색 실행</text>
+  <text x="310" y="94" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#78350f">Playwright 동작으로 변환</text>
+
+  <line x1="390" y1="81" x2="440" y2="81" stroke="#999" stroke-width="2" marker-end="url(#arrow1)"/>
+
+  <rect x="440" y="56" width="160" height="50" rx="8" fill="#fde68a" stroke="#b45309" stroke-width="2"/>
+  <text x="520" y="76" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#78350f">사람 리뷰</text>
+  <text x="520" y="94" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#78350f">생성된 동작 검토</text>
+
+  <line x1="600" y1="81" x2="650" y2="81" stroke="#999" stroke-width="2" marker-end="url(#arrow1)"/>
+
+  <rect x="650" y="56" width="130" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2.4"/>
+  <text x="715" y="76" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#065f46">결정적 캐시</text>
+  <text x="715" y="94" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#065f46">승격된 동작 저장</text>
+
+  <line x1="715" y1="106" x2="715" y2="150" stroke="#059669" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrowg)"/>
+
+  <rect x="420" y="150" width="340" height="52" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.4"/>
+  <text x="590" y="172" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1e3a8a">PR 스모크 체크</text>
+  <text x="590" y="190" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#1e3a8a">캐시 재생만 사용 · 재추론 없음</text>
+
+  <line x1="310" y1="106" x2="230" y2="150" stroke="#b45309" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrowo)"/>
+  <rect x="40" y="150" width="340" height="52" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2.2"/>
+  <text x="210" y="172" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#78350f">야간 정기 회귀</text>
+  <text x="210" y="190" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#78350f">에이전트 재탐색 · 신규 플로우 발견</text>
+
+  <line x1="210" y1="202" x2="210" y2="246" stroke="#b45309" stroke-width="2" marker-end="url(#arrowo)"/>
+  <line x1="590" y1="202" x2="590" y2="246" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrowb)"/>
+
+  <rect x="40" y="246" width="340" height="56" rx="8" fill="#fafafa" stroke="#ddd" stroke-width="1.4"/>
+  <text x="210" y="268" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#333">신규/변경 플로우 후보</text>
+  <text x="210" y="284" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#333">사람 리뷰 거쳐야 캐시로 승격</text>
+
+  <rect x="420" y="246" width="340" height="56" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="2.2"/>
+  <text x="590" y="268" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#991b1b">사람이 쓴 어설션으로 최종 판정</text>
+  <text x="590" y="284" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#991b1b">결제·인증 등 핵심 플로우는 AI 어설션 금지</text>
+
+  <rect x="40" y="330" width="720" height="40" rx="8" fill="#f0f7ff" stroke="#93c5fd" stroke-width="1.4"/>
+  <text x="400" y="349" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#1e3a8a">생성(비결정적·비용 발생)과 재생(결정적·저비용)을 같은 파이프라인에서 섞지 않는다</text>
+  <text x="400" y="363" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#1e3a8a">판정 기준(어설션)은 핵심 플로우일수록 사람이 쥔다</text>
+
+  <defs>
+    <marker id="arrow1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#999"/>
+    </marker>
+    <marker id="arrowg" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#059669"/>
+    </marker>
+    <marker id="arrowo" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#b45309"/>
+    </marker>
+    <marker id="arrowb" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+</svg>
