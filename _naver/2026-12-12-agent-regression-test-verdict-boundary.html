@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>QA 인력 없이 회귀 테스트 유지해 주세요 — AI가 테스트를 대신 쓸 때 판정까지 맡기면 안 되는 이유</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">QA 인력 없이 회귀 테스트 유지해 주세요 — AI가 테스트를 대신 쓸 때 판정까지 맡기면 안 되는 이유</div>
+<p style="font-size:14px; color:#999;">AI</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — Bug0 QA Agent와 Playwright 1.56의 Test Agent가 자연어 지시를 테스트 코드로 바꿔주는 지금, 에이전트가 생성한 테스트의 플레이키 비율이 사람이 짠 테스트보다 유의하게 높다는 연구 결과를 기준으로, 테스트 생성과 통과 판정을 왜 분리해서 설계해야 하는지 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 판단이 필요한가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"QA 인력을 더 뽑을 여력은 없는데 회귀 테스트는 계속 늘어나고 있어요. 테스트 유지보수에 에이전트를 붙여주세요." 이런 요구가 현실적인 선택지가 된 건 2026년 하반기부터입니다. Linearbytes가 10월에 공개한 <b>Bug0 QA Agent</b>는 개발자가 Playwright 스펙 안에 "로그인 버튼을 누르고 대시보드로 이동하는지 확인"처럼 자연어로 스텝을 적으면, 에이전트가 그 지시를 실제 Playwright 동작으로 변환해 실행하고 캐싱합니다. 비슷한 시기 Playwright 자체도 Planner·Generator·Healer 세 가지 역할로 나뉜 Test Agent를 공식 기능으로 들였습니다 — 탐색해서 테스트 계획을 짜는 에이전트, 그 계획을 실제 코드로 바꾸는 에이전트, 셀렉터가 깨졌을 때 스스로 고치는 에이전트입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">문제는 "테스트를 대신 짜 준다"는 약속과 "테스트가 맞다 틀리다를 대신 판정해 준다"는 약속이 같은 자동화 파이프라인 안에서 쉽게 뒤섞인다는 데 있습니다. 2026년 오픈소스 프로젝트를 대상으로 한 연구는 에이전트가 생성한 테스트의 플레이키 후보 비율이 사람이 짠 테스트보다 유의하게 높다는 것을 수치로 보여줬습니다(0.41 대 0.30). 원인은 대부분 파일 I/O 타이밍과 제어되지 않은 비결정적 로직이었습니다. 더 근본적인 문제는 따로 있습니다 — 에이전트는 종종 지금 코드가 실제로 하는 동작에 맞춰 어설션을 씁니다. 그 동작에 버그가 있어도 어설션은 그 버그를 그대로 정답으로 받아들입니다. 회귀 테스트의 존재 이유가 의도와 다르게 바뀐 동작을 잡아내는 것인데, 정작 그 의도를 판정하는 기준을 에이전트에게 맡기면 테스트는 통과를 위한 테스트로 전락합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-12-agent-regression-test-verdict-boundary-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">실제 배치는 "핵심 플로우를 자연어 스텝으로 기술 → 에이전트가 최초 1회 탐색 실행하며 Playwright 동작으로 변환 → 변환된 동작을 리뷰 후 캐싱 → PR이 올라올 때마다 캐시된 결정적 동작을 재생 → 동작 실패 시 셀렉터 자동 치유 시도 → 사람이 작성한 어설션으로 최종 판정" 순서입니다. 앞단에는 자연어로 테스트 의도를 적는 개발자가 있고, 뒷단에는 CI의 PR 게이트와 야간 정기 회귀 실행이 있습니다. 중요한 건 에이전트가 매번 추론해서 테스트를 다시 짜는 구간과, 캐시된 결정적 스크립트가 그대로 재생되는 구간을 분리하는 지점입니다. 이 분리가 없으면 매 실행마다 LLM 호출 비용이 들고, 같은 입력에도 매번 다른 실행 경로가 나올 수 있어 회귀라는 말 자체가 성립하지 않습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">방식</th><th style="border:1px solid #ddd; padding:8px;">적합한 상황</th><th style="border:1px solid #ddd; padding:8px;">위험</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">전통 녹화-재생</td><td style="border:1px solid #ddd; padding:8px;">플로우가 거의 안 바뀌는 안정된 화면</td><td style="border:1px solid #ddd; padding:8px;">UI 변경마다 셀렉터 깨짐, 수작업 유지보수</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">AI 생성 + 결정적 재생 캐시</td><td style="border:1px solid #ddd; padding:8px;">화면이 자주 바뀌는 성장기 제품</td><td style="border:1px solid #ddd; padding:8px;">캐시 무효화 시점 판단, 초기 탐색 비용</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">AI가 스텝·어설션 모두 생성</td><td style="border:1px solid #ddd; padding:8px;">탐색적 QA, 버그 사냥 용도</td><td style="border:1px solid #ddd; padding:8px;">버그를 정답으로 고정하는 어설션 위험</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">완전 수동 Playwright 작성</td><td style="border:1px solid #ddd; padding:8px;">결제·인증처럼 판정 기준이 엄격한 플로우</td><td style="border:1px solid #ddd; padding:8px;">테스트 수 늘수록 유지보수 인력 비용</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">표의 핵심 축은 판정 기준을 누가 쥐는가입니다. AI 생성 테스트를 도입하더라도 결제·인증처럼 틀리면 안 되는 플로우는 어설션만큼은 사람이 쓴 채로 남겨 두고, 탐색적 회귀나 UI 표시 확인처럼 틀려도 되돌릴 수 있는 영역부터 AI 어설션을 허용하는 식으로 구간을 나누는 게 안전합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 핵심 사용자 플로우부터 자연어 스텝으로 매핑합니다. 전체 화면을 한 번에 덮으려 하지 않습니다. 2) 처음 1~2회는 에이전트가 직접 탐색 실행하게 두고, 그 결과로 만들어진 Playwright 동작을 리뷰합니다. 3) 리뷰를 통과한 동작만 캐싱해서 결정적 재생 대상으로 승격합니다. 4) PR 스모크 체크에는 캐시된 결정적 테스트만 연결합니다. 매번 새로 추론하는 전체 탐색은 야간 정기 실행으로 분리합니다. 5) 어설션은 결제·인증 등 중요 플로우부터 사람이 직접 쓴 것으로 교체해 나갑니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — 캐시된 결정적 동작도 화면이 바뀌면 깨집니다. 이때 자동 치유가 셀렉터를 조용히 바꿔버리면, 실제로는 의도와 다른 요소를 클릭하면서도 테스트는 초록불을 유지할 수 있습니다. 치유가 일어난 테스트는 반드시 별도로 표시해 사람이 한 번은 확인하게 해야 합니다. 그리고 "에이전트가 테스트를 더 많이 만들었다"는 숫자는 품질 지표가 아닙니다 — 생성량과 신뢰도는 반비례할 수 있습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">#AI에이전트 #회귀테스트 #Playwright #QA자동화 #테스트신뢰성 #AI</p>
+
+</body>
+</html>
