@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="26" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="#1a1a2e">동기 도구 호출 vs Async Tools 루프 비교</text>
+
+  <text x="200" y="54" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#991b1b">기존: 동기 블로킹</text>
+
+  <rect x="40" y="70" width="120" height="48" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="2"/>
+  <text x="100" y="98" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#312e81">에이전트</text>
+
+  <line x1="160" y1="94" x2="210" y2="94" stroke="#999" stroke-width="2" marker-end="url(#a1)"/>
+  <text x="185" y="86" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#666">호출</text>
+
+  <rect x="210" y="70" width="130" height="48" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="2.4"/>
+  <text x="275" y="92" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#991b1b">외부 도구</text>
+  <text x="275" y="106" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#991b1b">(테스트 20분)</text>
+
+  <line x1="100" y1="118" x2="100" y2="160" stroke="#b91c1c" stroke-width="2.4" stroke-dasharray="4,3"/>
+  <text x="100" y="140" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#b91c1c">끝날 때까지</text>
+  <text x="100" y="152" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#b91c1c">턴 전체 정지</text>
+
+  <rect x="40" y="165" width="300" height="34" rx="6" fill="#fff7f0" stroke="#e08a2e" stroke-width="1.6"/>
+  <text x="190" y="187" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#92400e">20분 동안 에이전트는 아무것도 못 함</text>
+
+  <line x1="400" y1="60" x2="400" y2="420" stroke="#ddd" stroke-width="1.4" stroke-dasharray="3,3"/>
+
+  <text x="580" y="54" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#065f46">신규: Async Tools</text>
+
+  <rect x="440" y="70" width="120" height="48" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="2"/>
+  <text x="500" y="98" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#312e81">에이전트</text>
+
+  <line x1="560" y1="94" x2="610" y2="94" stroke="#999" stroke-width="2" marker-end="url(#a1)"/>
+
+  <rect x="610" y="70" width="130" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2.4"/>
+  <text x="675" y="92" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#065f46">외부 도구</text>
+  <text x="675" y="106" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#065f46">(백그라운드 실행)</text>
+
+  <line x1="610" y1="94" x2="565" y2="130" stroke="#059669" stroke-width="2" marker-end="url(#ag)"/>
+  <text x="640" y="128" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#065f46">즉시 running 응답</text>
+
+  <rect x="440" y="140" width="250" height="40" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="565" y="156" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="bold" fill="#065f46">다른 작업 계속 (릴리스 노트 작성 등)</text>
+  <text x="565" y="172" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#065f46">또는 wait 도구 호출</text>
+
+  <line x1="565" y1="180" x2="565" y2="215" stroke="#059669" stroke-width="2" marker-end="url(#ag)"/>
+
+  <rect x="440" y="215" width="250" height="60" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.2"/>
+  <text x="565" y="236" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="bold" fill="#1e3a8a">앱의 잡 추적 레이어</text>
+  <text x="565" y="251" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#1e3a8a">상태 추적·타임아웃·재시도</text>
+  <text x="565" y="264" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#1e3a8a">— API가 대신 해주지 않음</text>
+
+  <line x1="690" y1="245" x2="740" y2="245" stroke="#1d4ed8" stroke-width="2"/>
+  <line x1="740" y1="245" x2="740" y2="94" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ab)"/>
+  <text x="762" y="170" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#1e3a8a" transform="rotate(90 762 170)">실제 결과 도착 시 전달</text>
+
+  <rect x="40" y="340" width="720" height="60" rx="8" fill="#fafafa" stroke="#ddd" stroke-width="1.4"/>
+  <text x="400" y="364" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#333">Async Tools는 "기다리는 틈"만 열어 줄 뿐, 잡 상태 추적·타임아웃 설계는 여전히 앱의 몫이다</text>
+  <text x="400" y="382" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#333">Opus 4.8 이상 · Managed Agents는 ZDR·HIPAA 워크로드 부적격</text>
+
+  <defs>
+    <marker id="a1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#999"/>
+    </marker>
+    <marker id="ag" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#059669"/>
+    </marker>
+    <marker id="ab" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+</svg>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>"Cesium 올릴 여력은 없는데, 3D 타일셋만 가볍게 띄워주세요" — X3DOM이 OGC 3D Tiles를 지원하기 시작했다</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">"Cesium 올릴 여력은 없는데, 3D 타일셋만 가볍게 띄워주세요" — X3DOM이 OGC 3D Tiles를 지원하기 시작했다</div>
+<p style="font-size:14px; color:#999;">GIS</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — Cesium이 11월 11일, Cesium Ecosystem Grant로 지원한 X3DOM의 OGC 3D Tiles 지원 소식을 블로그에 알렸습니다. 선언적 HTML 태그 하나로 대용량 3D 타일셋을 스트리밍할 수 있게 되면서, 이게 정말 Cesium·three.js 수동 구현을 대체할 수 있는 선택지인지, 아니면 아직은 제한된 상황에서만 쓸 대안인지 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 판단이 필요한가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"우리 사이트는 그냥 정적인 소개 페이지에 가까운데, 특정 건물 하나 드론 스캔한 3D 모델만 돌려볼 수 있게 해주세요. Cesium 같은 무거운 엔진까지 올릴 여력은 없어요." 이런 요구를 받으면 지금까지는 선택지가 둘뿐이었습니다 — 전체 지구본·지형·시간축까지 포함한 CesiumJS를 통째로 들이거나, three.js로 로더부터 LOD 선택까지 전부 직접 짜는 것. 둘 다 "3D 타일셋 하나만 가볍게 보여주면 되는" 요구사항에 비해 과한 선택이었습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">Cesium이 11월 11일 블로그에서 <b>X3DOM이 OGC 3D Tiles를 지원하기 시작했다</b>고 알렸습니다. X3DOM은 HTML에 X3D 마크업을 선언적으로 써서 3D 장면을 구성하는 오픈소스 웹 프레임워크로, 이 작업은 2025년 8월 Web3D 컨소시엄에 지급된 Cesium Ecosystem Grant로 진행됐습니다. 핵심은 <b>GeoTileset</b>이라는 새 노드 하나입니다 — 이 노드가 타일셋 다운로드, 파싱, 타일 순회, LOD 선택까지를 선언적으로 처리합니다. Web3D 컨소시엄은 리옹(Lyon) GIS 데이터(700만 포인트 이상)와 Planet Labs의 앙코르와트 오픈 데이터셋으로 데모를 공개했습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">문제는 이게 "완전한 대안"인지 "제한된 상황에서만 쓸 대안"인지입니다. Web3D 블로그 원문은 X3DOM이 344페이지에 달하는 OGC 3D Tiles 1.1 사양의 <b>"상당 부분(substantial subset)"</b>을 구현했다고 밝힙니다 — 전체 구현이 아니라는 뜻입니다. 빌더 입장에서는 "우리 데이터가 그 서브셋 안에 들어가는가"부터 확인해야 하는 새로운 판단 문제가 생긴 것입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-13-x3dom-3d-tiles-lightweight-streaming-decision-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">기존 3D 지도 스택에서 데이터는 "원본 → 3D Tiles 생성 → Cesium ion 또는 자체 스토리지 → CesiumJS/three.js 런타임 → WebGL 캔버스" 경로를 탔습니다. X3DOM의 GeoTileset은 이 경로의 마지막 두 단계, 즉 "런타임 로드 + 렌더링" 자리에 더 가벼운 대안으로 들어갑니다. 데이터 쪽(3D Tiles 포맷 자체)은 그대로이므로, 기존에 만들어 둔 타일셋을 그대로 재사용할 수 있다는 점이 중요합니다 — 포맷을 바꾸는 게 아니라 그 포맷을 읽는 엔진을 바꾸는 선택입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">그림에서 보듯, 이 선택은 "전체 지구본·지형·시간축(CZML)까지 필요한가"라는 질문으로 먼저 갈라집니다. 필요하다면 X3DOM이 아직 그 영역을 다루지 않으므로 Cesium으로 바로 가야 합니다. 필요 없고 "정적 또는 준정적 3D 타일셋 하나를 웹페이지에 선언적으로 얹는" 수준이라면, 그때부터 X3DOM과 three.js 수동 구현 사이의 비교가 의미를 갖습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">기준</th><th style="border:1px solid #ddd; padding:8px;">CesiumJS</th><th style="border:1px solid #ddd; padding:8px;">X3DOM (신규)</th><th style="border:1px solid #ddd; padding:8px;">three.js 수동</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">선언적 정도</td><td style="border:1px solid #ddd; padding:8px;">중간</td><td style="border:1px solid #ddd; padding:8px;">높음 — HTML 태그 선언만</td><td style="border:1px solid #ddd; padding:8px;">낮음 — 전부 직접 구현</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">번들 무게</td><td style="border:1px solid #ddd; padding:8px;">무거움</td><td style="border:1px solid #ddd; padding:8px;">가벼움</td><td style="border:1px solid #ddd; padding:8px;">쓴 만큼만</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">지구본·지형·시간축</td><td style="border:1px solid #ddd; padding:8px;">지원</td><td style="border:1px solid #ddd; padding:8px;">미지원</td><td style="border:1px solid #ddd; padding:8px;">직접 구현 필요</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">3D Tiles 사양 커버리지</td><td style="border:1px solid #ddd; padding:8px;">전체</td><td style="border:1px solid #ddd; padding:8px;">"상당 부분" 서브셋</td><td style="border:1px solid #ddd; padding:8px;">직접 정함</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">적합 상황</td><td style="border:1px solid #ddd; padding:8px;">지구본·지형·시간 시뮬레이션</td><td style="border:1px solid #ddd; padding:8px;">특정 타일셋만 가볍게 얹을 때</td><td style="border:1px solid #ddd; padding:8px;">특수 렌더링·상호작용</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">이 표의 핵심은 넷째 줄입니다. X3DOM 쪽을 검토한다면 "상당 부분"이 구체적으로 무엇을 뺀 것인지 — 벡터 타일, 시간-동적 확장, 특정 압축 포맷 등 — 를 먼저 확인해야 합니다. 확인 없이 선택하면 나중에 "우리 데이터의 일부 확장만 안 읽힌다"는 문제를 프로덕션에서 만나게 됩니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<pre style="background-color:#f4f4f4; padding:14px; font-family:monospace; font-size:13.5px; overflow-x:auto; line-height:1.6;">&lt;!-- X3DOM GeoTileset 개념 예시 --&gt;
+&lt;x3d&gt;
+  &lt;scene&gt;
+    &lt;GeoTileset url="https://example.com/tileset.json"
+                maximumScreenSpaceError="16"&gt;
+    &lt;/GeoTileset&gt;
+  &lt;/scene&gt;
+&lt;/x3d&gt;</pre>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">위 마크업 한 줄이 기존에 CesiumJS나 three.js에서 다운로드·파싱·타일 순회·LOD 선택 로직을 수십~수백 줄로 짜야 했던 작업을 대체합니다. 다만 이 선언적 단순함은 "그 아래에서 어떤 확장이 지원되는지"를 감춘다는 점도 함께 기억해야 합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 요구사항에 지구본·지형·시간축(CZML)이 포함되는지 먼저 판별합니다. 포함되면 X3DOM은 후보에서 제외하고 Cesium으로 바로 갑니다. 2) 포함되지 않는다면, 우리 3D Tiles 데이터가 쓰는 확장 목록(벡터 타일, 시간-동적 확장 등)을 정리하고 X3DOM의 지원 서브셋과 대조합니다. 3) 공개된 Lyon·Angkor Wat 데모 규모와 자신의 실제 데이터 규모를 비교해 성능 격차를 가늠합니다. 4) 기존 3D Tiles 파이프라인을 그대로 둔 채 X3DOM 렌더링 경로로 PoC를 띄워, 실제 데이터로 로드·LOD 전환이 매끄러운지 확인합니다. 5) PoC가 막히면 three.js 수동 구현이나 CesiumJS로 되돌릴 수 있도록, 처음부터 데이터는 표준 3D Tiles 포맷을 유지한 채 진행합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — 공개 시점이 2026년 11월로 아직 얼마 되지 않았습니다. 벤치마크가 공개 데모 수준이라 자신의 데이터 규모·확장 사용 여부에서 그대로 재현될지는 별도로 검증해야 합니다. 또한 Cesium Ecosystem Grant로 자금 지원은 받았지만 CesiumJS처럼 벤더가 직접 유지보수하는 구조는 아니므로, 장애·버그 대응 속도에 대한 기대치를 다르게 잡아야 합니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">#X3DOM #3DTiles #Web3D #Cesium #렌더링엔진선택 #GIS</p>
+
+</body>
+</html>
