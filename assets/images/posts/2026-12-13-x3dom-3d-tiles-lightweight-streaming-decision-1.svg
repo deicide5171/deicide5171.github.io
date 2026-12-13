@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="26" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="#1a1a2e">3D Tiles 렌더링 경로 선택 구조도</text>
+
+  <rect x="310" y="50" width="180" height="56" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="2"/>
+  <text x="400" y="74" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#312e81">3D Tiles 데이터</text>
+  <text x="400" y="90" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#312e81">(포맷은 공통, 안 바뀜)</text>
+
+  <line x1="400" y1="106" x2="400" y2="140" stroke="#999" stroke-width="2"/>
+  <rect x="300" y="108" width="200" height="34" rx="6" fill="#fafafa" stroke="#999" stroke-width="1.4"/>
+  <text x="400" y="129" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#333">지구본·지형·시간축(CZML) 필요?</text>
+
+  <line x1="330" y1="142" x2="180" y2="175" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ab)"/>
+  <text x="235" y="160" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#1d4ed8">예</text>
+
+  <line x1="470" y1="142" x2="600" y2="175" stroke="#059669" stroke-width="2" marker-end="url(#ag)"/>
+  <text x="555" y="160" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#065f46">아니오</text>
+
+  <rect x="90" y="180" width="180" height="70" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.4"/>
+  <text x="180" y="204" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#1e3a8a">CesiumJS</text>
+  <text x="180" y="220" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#1e3a8a">지구본·지형·시간축</text>
+  <text x="180" y="233" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#1e3a8a">수년간 프로덕션 검증</text>
+  <text x="180" y="246" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#1e3a8a">무거움, 전체 사양 구현</text>
+
+  <rect x="510" y="180" width="110" height="70" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2.4"/>
+  <text x="565" y="204" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#065f46">X3DOM</text>
+  <text x="565" y="220" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#065f46">GeoTileset</text>
+  <text x="565" y="233" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#065f46">선언적, 가벼움</text>
+  <text x="565" y="246" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#065f46">사양 서브셋</text>
+
+  <rect x="630" y="180" width="130" height="70" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2.2" stroke-dasharray="5,3"/>
+  <text x="695" y="204" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#78350f">three.js 수동</text>
+  <text x="695" y="220" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#78350f">완전한 통제</text>
+  <text x="695" y="233" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#78350f">로더·LOD 직접</text>
+  <text x="695" y="246" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#78350f">구현 비용 큼</text>
+
+  <line x1="565" y1="142" x2="695" y2="175" stroke="#999" stroke-width="1.4" stroke-dasharray="3,2"/>
+  <text x="640" y="135" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#999">특수 요구 시</text>
+
+  <rect x="90" y="280" width="650" height="34" rx="6" fill="#fff7f0" stroke="#e08a2e" stroke-width="1.4"/>
+  <text x="415" y="302" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#92400e">X3DOM 선택 전: 내 데이터의 확장이 "상당 부분(substantial subset)" 안에 들어가는지 먼저 확인</text>
+
+  <rect x="30" y="340" width="740" height="60" rx="8" fill="#fafafa" stroke="#ddd" stroke-width="1.4"/>
+  <text x="400" y="364" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#333">데이터 포맷(3D Tiles)은 공통이므로 렌더링 경로 간 전환 리스크는 낮다</text>
+  <text x="400" y="382" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#333">X3DOM은 2026년 11월 공개 — 프로덕션 트랙 레코드는 아직 얕음</text>
+
+  <defs>
+    <marker id="ab" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="ag" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#059669"/>
+    </marker>
+  </defs>
+</svg>
