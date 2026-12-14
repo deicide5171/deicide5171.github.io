@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="26" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="#1a1a2e">OTel 시맨틱 컨벤션 전환 경로</text>
+
+  <rect x="40" y="48" width="150" height="46" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="2"/>
+  <text x="115" y="68" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="bold" fill="#312e81">Spring Boot</text>
+  <text x="115" y="83" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#312e81">Micrometer 계측</text>
+
+  <line x1="190" y1="71" x2="230" y2="71" stroke="#999" stroke-width="2" marker-end="url(#ag)"/>
+
+  <rect x="232" y="48" width="140" height="46" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="2"/>
+  <text x="302" y="68" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="bold" fill="#312e81">OTel Exporter</text>
+  <text x="302" y="83" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#312e81">속성 이름 결정 지점</text>
+
+  <line x1="372" y1="71" x2="410" y2="71" stroke="#999" stroke-width="2" marker-end="url(#ag)"/>
+
+  <rect x="412" y="48" width="150" height="46" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2.2"/>
+  <text x="487" y="68" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="bold" fill="#78350f">Collector</text>
+  <text x="487" y="83" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#78350f">스키마 변환 프로세서</text>
+
+  <line x1="487" y1="94" x2="487" y2="125" stroke="#999" stroke-width="2"/>
+
+  <line x1="440" y1="130" x2="260" y2="165" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ab)"/>
+  <text x="330" y="140" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#1d4ed8">레거시 이름 유지</text>
+
+  <line x1="535" y1="130" x2="690" y2="165" stroke="#059669" stroke-width="2" marker-end="url(#ag2)"/>
+  <text x="635" y="140" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#065f46">신규 표준 이름</text>
+
+  <rect x="90" y="168" width="250" height="100" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.4"/>
+  <text x="215" y="190" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#1e3a8a">기존 대시보드·알림</text>
+  <text x="215" y="208" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#1e3a8a">http.method 등 구버전 이름</text>
+  <text x="215" y="223" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#1e3a8a">끊김 없이 계속 작동</text>
+  <text x="215" y="240" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#1e3a8a">전환 리스크 낮음</text>
+  <text x="215" y="255" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#1e40af">완충 지대 — 점진 전환용</text>
+
+  <rect x="560" y="168" width="250" height="100" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2.4"/>
+  <text x="640" y="190" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#065f46">신규 표준 쿼리 경로</text>
+  <text x="640" y="208" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#065f46">http.request.method 등</text>
+  <text x="640" y="223" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#065f46">벤더 중립, 백엔드 교체 용이</text>
+  <text x="640" y="240" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#065f46">전환 즉시 대시보드 수정 필요</text>
+  <text x="640" y="255" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#047857">다음 스키마 버전에서 또 전환</text>
+
+  <rect x="40" y="300" width="740" height="46" rx="6" fill="#fff7f0" stroke="#e08a2e" stroke-width="1.4"/>
+  <text x="400" y="320" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#92400e">속성 이름만 바뀌므로 전송 실패 로그 없이 대시보드가 조용히 빈 그래프가 된다</text>
+  <text x="400" y="336" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#92400e">알림 규칙은 대시보드보다 늦게 발견되는 경향 — 하드코딩된 속성 이름부터 전수 조사</text>
+
+  <rect x="30" y="362" width="740" height="58" rx="8" fill="#fafafa" stroke="#ddd" stroke-width="1.4"/>
+  <text x="400" y="384" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#333">권장: Collector 완충 지대로 서비스 단위 점진 전환</text>
+  <text x="400" y="402" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#333">저트래픽 서비스 파일럿 → 검증 후 순차 전환 → 레거시 호환 설정 제거</text>
+
+  <defs>
+    <marker id="ab" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="ag" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#999"/>
+    </marker>
+    <marker id="ag2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#059669"/>
+    </marker>
+  </defs>
+</svg>
