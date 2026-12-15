@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect x="0" y="0" width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#1a1a1a">공유 사용량 풀 위의 우선순위 스케줄링</text>
+
+  <!-- interactive chat -->
+  <rect x="30" y="70" width="160" height="60" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="2"/>
+  <text x="110" y="95" text-anchor="middle" font-size="13" fill="#1a1a1a">대화형 세션</text>
+  <text x="110" y="113" text-anchor="middle" font-size="11" fill="#555">(사용자가 직접 보는 응답)</text>
+
+  <!-- background duet -->
+  <rect x="30" y="320" width="160" height="60" rx="8" fill="#fef3e0" stroke="#f9a825" stroke-width="2"/>
+  <text x="110" y="345" text-anchor="middle" font-size="13" fill="#1a1a1a">Claude Duet</text>
+  <text x="110" y="363" text-anchor="middle" font-size="11" fill="#555">(수 시간 간격 백그라운드 폴링)</text>
+
+  <!-- scheduler -->
+  <rect x="300" y="170" width="200" height="110" rx="10" fill="#f3f0fb" stroke="#7b5cc7" stroke-width="2"/>
+  <text x="400" y="200" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a1a1a">우선순위 스케줄러</text>
+  <text x="400" y="225" text-anchor="middle" font-size="11" fill="#444">high: interactive 큐</text>
+  <text x="400" y="245" text-anchor="middle" font-size="11" fill="#444">low: background 큐</text>
+  <text x="400" y="265" text-anchor="middle" font-size="11" fill="#444">토큰 버킷 공유 + 클래스별 한도</text>
+
+  <!-- model backend -->
+  <rect x="610" y="190" width="160" height="70" rx="8" fill="#e6f4ea" stroke="#1e8e3e" stroke-width="2"/>
+  <text x="690" y="220" text-anchor="middle" font-size="13" fill="#1a1a1a">모델 추론 백엔드</text>
+  <text x="690" y="238" text-anchor="middle" font-size="11" fill="#555">(Opus 5.5, 5h/주간 쿼터)</text>
+
+  <!-- arrows -->
+  <path d="M190 100 C250 100 260 180 300 205" fill="none" stroke="#4285f4" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M190 350 C250 350 260 260 300 245" fill="none" stroke="#f9a825" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M500 225 L610 225" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- feedback: degrade signal -->
+  <path d="M400 280 C400 320 250 340 190 350" fill="none" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow2)"/>
+  <text x="330" y="325" text-anchor="middle" font-size="10" fill="#c0392b">쿼터 부족 시 백그라운드 억제</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#333"/>
+    </marker>
+    <marker id="arrow2" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#c0392b"/>
+    </marker>
+  </defs>
+
+  <text x="400" y="420" text-anchor="middle" font-size="12" fill="#555">목표: 사용자가 보는 대화형 응답은 절대 백그라운드 작업에 밀리지 않는다</text>
+</svg>
