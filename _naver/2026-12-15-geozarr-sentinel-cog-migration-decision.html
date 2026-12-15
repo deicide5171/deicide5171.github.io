@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>"위성영상 포맷을 통째로 바꾼다고요?" — ESA가 Sentinel을 GeoZarr로 다시 쓰는 지금, COG를 버려야 하는가</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">"위성영상 포맷을 통째로 바꾼다고요?" — ESA가 Sentinel을 GeoZarr로 다시 쓰는 지금, COG를 버려야 하는가</div>
+<p style="font-size:14px; color:#999;">GIS</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — ESA가 Sentinel 아카이브를 EOPF Zarr로 재처리하고 OGC가 GeoZarr 표준화 워킹그룹을 띄운 지금, 기존 COG 파이프라인을 언제 GeoZarr로 옮겨야 하는지 판단 기준을 정리합니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 판단이 필요한가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"위성영상 수백 장을 한 번에 조회해서, 시간에 따라 어떻게 바뀌었는지 분석하게 해주세요." 이 요구사항은 몇 년 전만 해도 COG(Cloud Optimized GeoTIFF) 하나로 받아낼 수 있었습니다. 장면 하나하나를 타일 피라미드로 쪼개 저장하고, 필요한 장면만 그때그때 HTTP Range 요청으로 가져오면 됐기 때문입니다. 그런데 "시간에 따라"라는 말이 "밴드마다, 시점마다, 센서마다"로 확장되는 순간 COG의 한계가 드러납니다. COG는 애초에 <b>단일 밴드 2차원 래스터</b>를 겨냥해 설계된 포맷이라, N차원 배열을 하나의 논리적 단위로 다뤄야 하는 데이터큐브 작업에는 밴드 수만큼 파일을 열고 합치는 우회가 필요합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">ESA는 이 문제에 실제로 베팅을 걸었습니다. Copernicus Sentinel-1·2·3 아카이브 전체를 Zarr 기반 EOPF 포맷으로 재처리하는 작업이 진행 중이고, OGC는 2026년 이 구조를 정식 표준으로 다듬기 위한 GeoZarr 표준화 워킹그룹을 결성했습니다. EOPF 자체 벤치마크에서는 같은 데이터를 불러오는 데 Zarr가 약 19초, 유럽 밖에 호스팅된 COG가 약 2분 걸렸다고 보고합니다(호스팅 위치 차이가 섞여 있어 포맷만의 차이로 단정하기는 어렵다는 단서가 붙어 있습니다). 중요한 건 숫자 자체가 아니라, <b>대형 위성 아카이브 운영 기관이 포맷을 교체할 만큼 데이터큐브 접근 패턴이 흔해졌다</b>는 신호입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-15-geozarr-sentinel-cog-migration-decision-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">이 선택은 포맷 하나를 바꾸는 문제가 아니라, 원본 데이터가 전처리를 거쳐 어떤 소비처로 흘러가는지를 다시 그리는 문제입니다. 핵심은 "COG냐 GeoZarr냐"가 양자택일이 아니라는 점입니다. 웹 지도에 장면 하나를 빠르게 띄워야 하는 소비처(WMS/WMTS 타일 서버)와, 수백 장을 배열로 묶어 분석해야 하는 소비처(xarray, DuckDB, Dask)는 요구하는 접근 패턴 자체가 다릅니다. 같은 전처리 단계에서 두 포맷을 동시에 파생시켜 소비처별로 나눠 서빙하는 것이 현실적인 중간 지점입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">기준</th><th style="border:1px solid #ddd; padding:8px;">COG</th><th style="border:1px solid #ddd; padding:8px;">GeoZarr</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">차원</td><td style="border:1px solid #ddd; padding:8px;">2D 단일 밴드 중심</td><td style="border:1px solid #ddd; padding:8px;">N차원(밴드·시간·공간) 네이티브</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">청킹</td><td style="border:1px solid #ddd; padding:8px;">고정 내부 타일 그리드</td><td style="border:1px solid #ddd; padding:8px;">축별 임의 청킹 설계 가능</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">생태계 호환성</td><td style="border:1px solid #ddd; padding:8px;">GDAL·QGIS 등 거의 모든 도구</td><td style="border:1px solid #ddd; padding:8px;">GDAL 1단계 지원 완료, 도구별 격차 존재</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">표준화 상태</td><td style="border:1px solid #ddd; padding:8px;">OGC 커뮤니티 표준으로 안정</td><td style="border:1px solid #ddd; padding:8px;">OGC 워킹그룹 진행 중(미확정)</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">버전 안정성</td><td style="border:1px solid #ddd; padding:8px;">포맷 자체가 수년간 고정</td><td style="border:1px solid #ddd; padding:8px;">v2 운용 중, v3 마이그레이션 예정</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">최적 접근 패턴</td><td style="border:1px solid #ddd; padding:8px;">장면 단위 타일 렌더링</td><td style="border:1px solid #ddd; padding:8px;">시계열·다중 밴드 배열 연산</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">이 표에서 가장 눈여겨볼 줄은 "표준화 상태"와 "버전 안정성"입니다. GeoZarr는 아직 정식 OGC 표준이 아니고, 기반이 되는 Zarr 포맷 자체도 v2에서 v3로 넘어가는 과도기입니다. 지금 전면 전환하면 표준이 확정되기 전에 저장 레이아웃을 다시 마이그레이션해야 할 가능성을 떠안는 셈입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실무에서 막히는 지점</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">청킹 전략을 잘못 잡으면 역효과가 납니다. EOPF의 현재 청킹은 공간 축 위주이고, 스펙트럴(밴드) 축 청킹은 아직 실험 단계입니다. 분석 쿼리 패턴과 청크 경계가 어긋나면 오히려 COG보다 느려질 수 있습니다. 도구 생태계도 고르지 않습니다. GDAL의 Zarr 드라이버 지원은 단계적으로 들어오는 중이라, QGIS나 레거시 GIS 스택에서 바로 GeoZarr를 열 수 있다고 가정하면 안 됩니다. 지금 쌓는 GeoZarr 아카이브가 Zarr v3 전환 시 그대로 읽히는지, 재작성이 필요한지도 프로젝트 시작 전에 확인할 항목입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 실제 사용 패턴을 먼저 감사합니다. 장면 단위 조회가 대부분이면 GeoZarr 도입 자체가 불필요합니다. 2) 시계열 분석이 실제로 반복된다면, 전체 아카이브가 아니라 가장 자주 쓰는 데이터셋 하나로 GeoZarr 청킹 전략을 프로토타입합니다. 3) 기존 COG 소비처(타일 서버)는 그대로 두고, 분석 소비처에만 GeoZarr를 병행 제공합니다. 4) 몇 달간 두 파이프라인을 함께 운영하며 쿼리 성능과 저장 비용을 실측한 뒤에만 전면 전환을 판단합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — COG와 GeoZarr는 경쟁 관계가 아니라 접근 패턴이 다른 두 포맷입니다. ESA의 Sentinel 재처리와 OGC 워킹그룹 결성은 신호이지, 지금 당장 전면 전환해야 한다는 뜻은 아닙니다. 표준과 도구 생태계가 아직 안정화되지 않았으므로, 분석 소비처부터 기존 COG 파이프라인과 병행 운영하며 점진적으로 검증하는 쪽이 안전합니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">#GeoZarr #COG #Zarr #Sentinel #클라우드네이티브지오 #GIS</p>
+
+</body>
+</html>

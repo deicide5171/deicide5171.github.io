@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>"백그라운드에서 알아서 모니터링하라면서, 대화할 때는 답답하면 안 되잖아요" — Claude Duet이 던지는 상시 에이전트·대화형 세션 사용량 우선순위 설계</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">"백그라운드에서 알아서 모니터링하라면서, 대화할 때는 답답하면 안 되잖아요" — Claude Duet이 던지는 상시 에이전트·대화형 세션 사용량 우선순위 설계</div>
+<p style="font-size:14px; color:#999;">AI</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — Claude Duet의 백그라운드 점검 작업이 사용자의 대화형 세션과 같은 플랜 사용량 한도를 공유한다는 사실에서, 동기 요청과 비동기 요청이 유한한 호출 용량을 어떻게 나눠 써야 하는지 설계 기준을 정리합니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 판단이 필요한가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">Anthropic이 2026년 10월 연구 프리뷰로 내놓은 Claude Duet은 "먼저 말을 거는" 에이전트입니다. 연결된 메일함·캘린더·결제 수단을 몇 시간 간격으로 확인하고, 처리할 게 보이면 사용자 승인을 받아 움직입니다. 겉으로는 평범한 상시 자동화처럼 보이지만, 공개된 운영 정책을 보면 설계자가 반드시 마주치는 문제 하나가 숨어 있습니다. 이 백그라운드 점검 작업이 사용자의 일반 대화 사용량과 <b>같은 플랜 한도</b>를 깎아먹는다는 것입니다. 복잡한 백그라운드 작업 하나가 평범한 대화 세션보다 더 많은 호출량을 쓸 수 있다는 보고도 있습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">이건 Claude Duet만의 이야기가 아닙니다. "자동으로 뭔가를 계속 지켜봐 주세요"라는 요구사항을 받아본 빌더라면 누구나 같은 구조적 질문에 부딪힙니다. 모델 호출 용량, 토큰 쿼터, API 레이트리밋은 결국 유한한 자원입니다. 그 자원을 사용자가 지금 눈으로 보고 있는 대화형 요청과, 사용자가 보지 않는 백그라운드 점검 요청이 나눠 써야 한다면 — 둘을 어떻게 가를 것인가가 이 글의 질문입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-15-claude-duet-background-interactive-usage-priority-design-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">이 문제는 단일 함수 최적화가 아니라 <b>스케줄러를 어디에 두느냐</b>의 아키텍처 결정입니다. 대화형 클라이언트와 백그라운드 워커가 같은 모델 백엔드 앞에서 만나는 지점에, 요청에 우선순위 클래스를 매기고 쿼터를 나눠 지급하는 계층이 필요합니다. 핵심은 화살표 방향입니다. 백그라운드 큐에서 쿼터 부족 신호가 올라오면, 그 신호는 대화형 큐를 침범하지 않고 백그라운드 작업 자체의 폴링 주기나 작업량을 줄이는 쪽으로만 흘러야 합니다. 반대로 대화형 큐가 밀리면 즉시 배경 작업을 억제해 자원을 양보시켜야 합니다. 이 비대칭성이 설계의 전부라고 해도 과언이 아닙니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">방식</th><th style="border:1px solid #ddd; padding:8px;">응답성</th><th style="border:1px solid #ddd; padding:8px;">구현 복잡도</th><th style="border:1px solid #ddd; padding:8px;">적합한 경우</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">완전 공유 풀(선착순)</td><td style="border:1px solid #ddd; padding:8px;">낮음</td><td style="border:1px solid #ddd; padding:8px;">매우 낮음</td><td style="border:1px solid #ddd; padding:8px;">백그라운드 작업이 거의 없는 초기 단계</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">완전 분리 쿼터</td><td style="border:1px solid #ddd; padding:8px;">높음</td><td style="border:1px solid #ddd; padding:8px;">낮음</td><td style="border:1px solid #ddd; padding:8px;">과금 목적이 이미 분리된 경우</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">우선순위 큐 + 공유 풀</td><td style="border:1px solid #ddd; padding:8px;">높음</td><td style="border:1px solid #ddd; padding:8px;">중간~높음</td><td style="border:1px solid #ddd; padding:8px;">대부분의 실서비스, Claude Duet과 같은 구조</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">적응형 백오프 백그라운드</td><td style="border:1px solid #ddd; padding:8px;">중간</td><td style="border:1px solid #ddd; padding:8px;">높음</td><td style="border:1px solid #ddd; padding:8px;">폴링 간격을 조정할 수 있는 점검성 작업</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">완전 분리 쿼터가 가장 구현하기 쉬워 보이지만, 트래픽이 몰리지 않는 시간대에 분리된 백그라운드 풀이 통째로 노는 비효율이 생깁니다. 반대로 우선순위 큐는 구현이 까다롭지만 자원 활용률과 응답성을 동시에 챙길 수 있어서, 사용자 수가 늘어나는 시점부터는 사실상 유일한 선택지가 됩니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실무에서 막히는 지점</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">우선순위 태그가 호출 경로 끝까지 전달되는지가 가장 먼저 막힙니다. 백그라운드 작업이 내부적으로 서브 에이전트를 또 호출하면, 그 서브 호출에도 background 태그가 전파돼야 합니다. 중간에 태그가 끊기면 서브 호출이 interactive 취급을 받아 쿼터를 또 깎아먹습니다. 또한 거절과 지연을 구분해야 합니다. 백그라운드 작업이 거절당했을 때 바로 재시도하면 의미가 없습니다. 다음 정기 폴링까지 미루는 "조용한 실패"로 처리해야 사용자가 체감하는 혼란이 없습니다. 마지막으로, Claude Duet처럼 플랜 한도를 공유한다면 설정 화면에 "백그라운드 작업이 이번 주 한도의 몇 %를 썼는지"를 보여주는 것만으로 문의가 크게 줄어듭니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 기존 호출 경로에 interactive / background 태그부터 심습니다. 스케줄링 로직보다 이 계측이 먼저입니다. 2) 공유 토큰 버킷에 백그라운드 상한 비율을 두는 가장 단순한 버전부터 배포하고, 실제 트래픽에서 대화형 지연이 늘어나는지 관찰합니다. 3) 의도적으로 백그라운드 작업을 폭주시켜 대화형 세션의 체감 지연이 실제로 영향받지 않는지 부하 테스트로 검증합니다. 4) 마지막으로 사용자 대상 쿼터 노출 UI를 붙입니다. 이건 스케줄러가 안정된 뒤에 해도 늦지 않습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — 폴링 간격을 적응형으로 넓히는 것만으로도 공유 자원에 대한 구조적 압박을 크게 줄일 수 있습니다. Claude Duet이 매 분이 아니라 몇 시간 간격으로만 점검을 도는 것도 같은 이유입니다. 상시 에이전트를 설계할 때 "얼마나 자주 확인할까"는 기능 요구가 아니라 자원 설계의 문제로 다뤄야 합니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">#클로드듀엣 #상시에이전트 #레이트리밋 #우선순위스케줄링 #사용량쿼터 #AI</p>
+
+</body>
+</html>

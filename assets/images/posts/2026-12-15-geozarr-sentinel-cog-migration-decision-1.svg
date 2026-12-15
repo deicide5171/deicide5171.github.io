@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect x="0" y="0" width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#1a1a1a">COG vs GeoZarr — 파이프라인 분기점</text>
+
+  <!-- raw satellite -->
+  <rect x="30" y="60" width="150" height="55" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="2"/>
+  <text x="105" y="83" text-anchor="middle" font-size="13" fill="#1a1a1a">위성 원시 데이터</text>
+  <text x="105" y="100" text-anchor="middle" font-size="11" fill="#555">(SAFE, 다중 밴드·시점)</text>
+
+  <!-- preprocess -->
+  <rect x="250" y="60" width="150" height="55" rx="8" fill="#f3f0fb" stroke="#7b5cc7" stroke-width="2"/>
+  <text x="325" y="83" text-anchor="middle" font-size="13" fill="#1a1a1a">전처리·재청킹</text>
+  <text x="325" y="100" text-anchor="middle" font-size="11" fill="#555">(정규화·좌표계 정렬)</text>
+
+  <!-- fork -->
+  <rect x="470" y="20" width="160" height="60" rx="8" fill="#e6f4ea" stroke="#1e8e3e" stroke-width="2"/>
+  <text x="550" y="45" text-anchor="middle" font-size="13" fill="#1a1a1a">COG</text>
+  <text x="550" y="63" text-anchor="middle" font-size="11" fill="#555">단일 밴드 2D, 고정 타일</text>
+
+  <rect x="470" y="100" width="160" height="60" rx="8" fill="#fef3e0" stroke="#f9a825" stroke-width="2"/>
+  <text x="550" y="125" text-anchor="middle" font-size="13" fill="#1a1a1a">GeoZarr</text>
+  <text x="550" y="143" text-anchor="middle" font-size="11" fill="#555">N차원 데이터큐브, 가변 청킹</text>
+
+  <!-- consumers -->
+  <rect x="680" y="20" width="100" height="55" rx="6" fill="#fafafa" stroke="#999" stroke-width="1.5"/>
+  <text x="730" y="42" text-anchor="middle" font-size="11" fill="#333">타일 서버</text>
+  <text x="730" y="58" text-anchor="middle" font-size="10" fill="#555">(WMS/WMTS)</text>
+
+  <rect x="680" y="100" width="100" height="55" rx="6" fill="#fafafa" stroke="#999" stroke-width="1.5"/>
+  <text x="730" y="122" text-anchor="middle" font-size="11" fill="#333">xarray/</text>
+  <text x="730" y="138" text-anchor="middle" font-size="10" fill="#555">시계열 분석</text>
+
+  <!-- arrows -->
+  <path d="M180 87 L250 87" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M400 87 C430 87 440 50 470 50" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M400 87 C430 87 440 130 470 130" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M630 50 L680 48" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M630 130 L680 128" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- decision axis label -->
+  <rect x="30" y="200" width="750" height="200" rx="10" fill="#fafafa" stroke="#ddd" stroke-width="1"/>
+  <text x="400" y="225" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a1a1a">선택 기준 — 요청이 "장면 하나를 빠르게"인가, "시계열 전체를 분석"인가</text>
+  <text x="60" y="260" font-size="12" fill="#333">· 단일 시점 지도 렌더링, 웹 타일 서빙 전용           → COG 유지</text>
+  <text x="60" y="290" font-size="12" fill="#333">· 다중 밴드·다중 시점을 배열 하나로 다루는 시계열 분석 → GeoZarr 전환 검토</text>
+  <text x="60" y="320" font-size="12" fill="#333">· 두 요구가 공존                                   → 같은 원본에서 COG/GeoZarr 동시 파생, 소비처별 분리</text>
+  <text x="60" y="360" font-size="11" fill="#c0392b">주의: GeoZarr는 아직 v2→v3 전환 중이며 GDAL 지원도 단계적으로 들어오는 중이다.</text>
+
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#333"/>
+    </marker>
+  </defs>
+</svg>
