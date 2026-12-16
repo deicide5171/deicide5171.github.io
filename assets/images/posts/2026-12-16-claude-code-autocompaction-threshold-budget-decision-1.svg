@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect x="0" y="0" width="800" height="450" fill="#ffffff"/>
+
+  <text x="400" y="32" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">에이전트 루프 안에서 자동 압축(Auto-Compaction)의 위치</text>
+
+  <rect x="30" y="80" width="150" height="70" rx="8" fill="#eef4ff" stroke="#3b6fd6" stroke-width="1.5"/>
+  <text x="105" y="108" text-anchor="middle" font-size="13" fill="#1a3a6b">사용자 요청 +</text>
+  <text x="105" y="126" text-anchor="middle" font-size="13" fill="#1a3a6b">누적 턴 기록</text>
+
+  <path d="M180 115 L240 115" stroke="#888" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="240" y="80" width="170" height="70" rx="8" fill="#fff4e8" stroke="#d6873b" stroke-width="1.5"/>
+  <text x="325" y="104" text-anchor="middle" font-size="13" font-weight="bold" fill="#7a4a12">토큰 예산 게이트</text>
+  <text x="325" y="124" text-anchor="middle" font-size="12" fill="#7a4a12">~40만 토큰 넘었나?</text>
+  <text x="325" y="140" text-anchor="middle" font-size="11" fill="#9a6a30">(기본값, 1M 모델도 적용)</text>
+
+  <path d="M410 115 L470 115" stroke="#888" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="470" y="60" width="150" height="55" rx="8" fill="#ffecec" stroke="#c84b4b" stroke-width="1.5"/>
+  <text x="545" y="83" text-anchor="middle" font-size="12" font-weight="bold" fill="#7a1f1f">넘음 → 압축</text>
+  <text x="545" y="100" text-anchor="middle" font-size="11" fill="#7a1f1f">과거 턴을 요약으로 치환</text>
+
+  <rect x="470" y="125" width="150" height="55" rx="8" fill="#eaf7ec" stroke="#3a9552" stroke-width="1.5"/>
+  <text x="545" y="148" text-anchor="middle" font-size="12" font-weight="bold" fill="#1f5c30">안 넘음 → 유지</text>
+  <text x="545" y="165" text-anchor="middle" font-size="11" fill="#1f5c30">원문 그대로 전달</text>
+
+  <path d="M620 88 L670 110" stroke="#888" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M620 152 L670 125" stroke="#888" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="670" y="80" width="105" height="70" rx="8" fill="#f2eefc" stroke="#7a5bd6" stroke-width="1.5"/>
+  <text x="722" y="110" text-anchor="middle" font-size="13" fill="#3a2a6b">모델 호출</text>
+  <text x="722" y="128" text-anchor="middle" font-size="12" fill="#3a2a6b">(다음 턴)</text>
+
+  <line x1="30" y1="210" x2="775" y2="210" stroke="#ddd" stroke-width="1"/>
+
+  <text x="400" y="240" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">압축 손실의 영향 — 세션 초반 규칙이 후반까지 살아남는가</text>
+
+  <rect x="60" y="265" width="300" height="140" rx="8" fill="#fafafa" stroke="#999" stroke-width="1"/>
+  <text x="210" y="290" text-anchor="middle" font-size="13" font-weight="bold" fill="#444">턴 1~5 (초반)</text>
+  <text x="80" y="315" font-size="12" fill="#333">· 코딩 규칙 합의</text>
+  <text x="80" y="335" font-size="12" fill="#333">· 금지 패턴 지정</text>
+  <text x="80" y="355" font-size="12" fill="#333">· 예외 처리 방침</text>
+  <text x="80" y="385" font-size="12" fill="#c84b4b">압축 지점 이후 →</text>
+  <text x="80" y="400" font-size="11" fill="#c84b4b">요약으로만 남음(손실 위험)</text>
+
+  <rect x="440" y="265" width="300" height="140" rx="8" fill="#fafafa" stroke="#999" stroke-width="1"/>
+  <text x="590" y="290" text-anchor="middle" font-size="13" font-weight="bold" fill="#444">턴 N (후반, 압축 이후)</text>
+  <text x="460" y="315" font-size="12" fill="#333">· "규칙을 왜 어겼지?" 보고 발생</text>
+  <text x="460" y="340" font-size="12" fill="#333">· 원인: 버그가 아니라</text>
+  <text x="460" y="360" font-size="12" fill="#333">&#160;&#160;압축 경계를 넘은 직후</text>
+  <text x="460" y="385" font-size="11" fill="#1f5c30">→ /autocompact 1M로</text>
+  <text x="460" y="400" font-size="11" fill="#1f5c30">&#160;&#160;전제 보존 여부 결정</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#888"/>
+    </marker>
+  </defs>
+</svg>

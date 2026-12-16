@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>"어제까지 잘 지키던 규칙을 에이전트가 갑자기 까먹었어요" — 자동 압축 임계값이 묻는 컨텍스트 예산 결정권</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">"어제까지 잘 지키던 규칙을 에이전트가 갑자기 까먹었어요" — 자동 압축 임계값이 묻는 컨텍스트 예산 결정권</div>
+<p style="font-size:14px; color:#999;">AI</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — Claude Code가 1M 컨텍스트 모델에서도 약 40만 토큰 근처에서 자동 압축을 기본값으로 켰습니다. 벤더가 조용히 바꾼 이 임계값을 그대로 받아들일지, 전체 윈도우로 되돌릴지는 비용·재현성·지연의 트레이드오프를 누가 결정하느냐의 문제입니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 임계값이 문제가 되는가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"몇 시간짜리 리팩터링 작업, 에이전트한테 통으로 맡겨주세요." 이런 요구를 받으면 보통은 모델의 컨텍스트 윈도우 크기만 확인하고 끝냅니다. 1M 토큰짜리 모델을 쓰면 "어차피 다 들어가니 신경 안 써도 된다"고 생각하기 쉽습니다. 그런데 최근 Claude Code 업데이트는 그 전제를 조용히 깨버렸습니다. 1M 토큰 컨텍스트를 지원하는 모델에서도 세션이 <b>40만 토큰 근처</b>에 다다르면 자동 압축(auto-compaction)이 기본으로 켜지도록 바뀐 것입니다. 전체 창을 다 쓰고 싶으면 <b>/autocompact 1M</b>을 직접 설정해야 합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">이게 왜 설계 판단의 문제일까요. 에이전트가 세션 초반에 합의한 코딩 규칙, 금지 사항, 예외 처리 방침 같은 것들은 전부 과거 턴 어딘가에 텍스트로만 존재합니다. 압축은 그 턴들을 요약으로 뭉개 버리는 과정이고, 임계값이 낮을수록 더 일찍, 더 자주 일어납니다. "어제까지 잘 지키던 규칙을 오늘 갑자기 어긴다"는 보고는 대개 버그가 아니라 바로 이 압축 경계를 넘은 직후에 생깁니다. 문제는 이 임계값이 지금은 벤더가 정한 기본값이고, 사전 공지 없이 바뀔 수 있다는 점입니다. 지금 내 파이프라인이 어떤 임계값으로 돌고 있는지, 그 값을 내가 직접 결정해야 하는지 판단할 기준이 필요합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">에이전트 루프 안에서 압축이 서 있는 자리</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-16-claude-code-autocompaction-threshold-budget-decision-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">압축은 에이전트 루프의 독립된 기능이 아니라, 매 턴마다 토큰 예산을 검사하는 게이트 하나입니다. 사용자 요청이 들어오고, 도구 호출 결과가 쌓이고, 다음 턴을 모델에 보내기 직전에 "지금 누적 토큰이 임계값을 넘었는가"를 확인합니다. 넘었으면 과거 턴 일부를 요약으로 치환한 뒤에야 다음 턴이 나갑니다. 압축을 끄고 전체 윈도우를 쓰면 이 게이트가 거의 작동하지 않지만, 그만큼 매 턴 전송되는 토큰 수가 그대로 쌓여 비용과 지연이 선형으로 늘어납니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">기준</th><th style="border:1px solid #ddd; padding:8px;">자동 압축(기본, ~40만 토큰)</th><th style="border:1px solid #ddd; padding:8px;">전체 윈도우(/autocompact 1M)</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">세션당 비용</td><td style="border:1px solid #ddd; padding:8px;">턴마다 낮게 유지</td><td style="border:1px solid #ddd; padding:8px;">세션 후반으로 갈수록 급증</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">규칙 재현성</td><td style="border:1px solid #ddd; padding:8px;">요약 손실로 흔들릴 수 있음</td><td style="border:1px solid #ddd; padding:8px;">원문 그대로 남아 안정적</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">응답 지연</td><td style="border:1px solid #ddd; padding:8px;">상대적으로 짧음</td><td style="border:1px solid #ddd; padding:8px;">컨텍스트가 커질수록 느려짐</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">적합한 작업</td><td style="border:1px solid #ddd; padding:8px;">짧고 반복적인 다건 처리</td><td style="border:1px solid #ddd; padding:8px;">전제 일관성이 중요한 장기 리팩터링</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">여기서 중요한 건 "둘 중 뭐가 더 좋은가"가 아니라 "이 작업이 어느 쪽에 더 민감한가"입니다. 코드 리뷰·버그 수정처럼 턴마다 독립적인 작업은 압축 손실의 영향이 작아 기본값으로 충분합니다. 반대로 아키텍처 결정, 보안 예외 처리 규칙처럼 세션 전체에 걸쳐 일관되게 지켜져야 하는 전제가 있는 작업은 압축이 그 전제를 지워버릴 위험이 큽니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">설정과 확인</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">실무에서는 먼저 지금 세션이 어떤 모드로 돌고 있는지부터 확인해야 합니다.</p>
+
+<pre style="background-color:#f4f4f4; padding:14px; font-family:monospace; font-size:14px; overflow-x:auto;">
+# 현재 세션의 압축 설정 확인
+claude config get autocompact
+
+# 장기 리팩터링처럼 전제 일관성이 중요한 세션에서 전체 윈도우 강제
+/autocompact 1M
+
+# 반복적인 단건 작업이 많은 CI 파이프라인에서는 기본값(조기 압축) 유지
+claude config set autocompact default
+</pre>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">설정만으로 끝나지 않습니다. 압축이 실제로 언제, 몇 번 일어났는지를 세션 로그에서 확인하는 습관이 더 중요합니다. 압축 직후 턴에서 에이전트가 이전에 합의한 규칙을 어겼는지 샘플링해서 보는 것이, 임계값을 조정하기 전에 반드시 거쳐야 할 검증 단계입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 현재 운영 중인 에이전트 파이프라인 중 장기 세션(1시간 이상)이 있는지부터 추립니다. 2) 그 세션들에서 "세션 초반 규칙이 후반까지 지켜지는가"를 압축 전후로 비교해 재현 사례를 만듭니다. 3) 재현되면 해당 워크플로우에만 전체 윈도우 모드를 적용하고, 나머지는 기본값을 유지해 비용을 통제합니다. 4) 전체 윈도우로 바꾼 세션은 턴당 비용을 별도로 모니터링해 예산 한도를 정합니다. 5) 다음 벤더 업데이트에서 임계값이 또 바뀔 수 있다는 전제로, 이 설정을 코드가 아니라 구성 파일에 명시적으로 박아 둡니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — 1M 컨텍스트 모델이라도 "창이 크니 안심"은 더 이상 성립하지 않습니다. 압축은 과거 턴의 규칙·전제를 요약으로 뭉개므로, 세션 성격에 따라 워크플로우 단위로 임계값을 다르게 설정해야 합니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">#클로드코드 #AI에이전트 #컨텍스트윈도우 #자동압축 #LLM비용 #에이전트설계</p>
+
+</body>
+</html>
