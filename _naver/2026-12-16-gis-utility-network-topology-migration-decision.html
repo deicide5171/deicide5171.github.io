@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>"배전망 지도에서 상류·하류 설비까지 추적하게 해주세요" — Geometric Network가 저물 때 무엇으로 지을 것인가</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">"배전망 지도에서 상류·하류 설비까지 추적하게 해주세요" — Geometric Network가 저물 때 무엇으로 지을 것인가</div>
+<p style="font-size:14px; color:#999;">GIS</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — Esri가 레거시 Geometric Network의 단계적 폐기를 이어가면서, 전력·가스·통신 설비망 GIS를 다루는 팀들이 Utility Network 전환이냐 자체 토폴로지 구축이냐를 실제로 결정해야 하는 상황에 몰렸습니다. 질문은 "어느 제품이 더 좋은가"가 아니라 "우리가 도메인 연산까지 필요한가"입니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 판단이 필요한가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"배전망 지도에서 이 전주가 고장 나면 하류에 있는 설비가 몇 개나 영향받는지 바로 보여주세요." 전력·가스·통신처럼 설비가 서로 연결된 망을 다루는 조직이라면 한 번쯤 듣는 요구입니다. 단순히 지도에 점과 선을 그리는 걸로는 답할 수 없습니다. 설비 사이의 연결 관계, 방향성(전원이 어디서 흘러오는지), 상류·하류 추적까지 데이터 모델에 들어가야 합니다. 이게 GIS에서 <b>네트워크 토폴로지</b>를 다루는 문제입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">이 판단이 지금 떠오른 이유가 있습니다. Esri의 레거시 Geometric Network는 몇 해 전부터 공식적으로 후속 세대인 Utility Network로의 전환이 권고돼 왔고, 올해 들어서도 기존 커스터마이징을 어떻게 옮길지 다루는 벤더 블로그 글들이 계속 나오고 있습니다. 수년에 걸쳐 쌓아온 지오메트릭 네트워크 기반 스크립트와 연동 앱을 가진 조직 입장에서는, "지금 버티다가 나중에 떠밀려서 옮긴다"와 "지금 구조를 다시 짠다" 사이에서 실제로 결정을 내려야 하는 시점에 몰렸습니다. 그리고 이 결정은 Esri 제품 안에서의 선택지로 끝나지 않습니다 — 애초에 상용 네트워크 모델이 필요한 수준의 연산을 요구하는 프로젝트인지부터 다시 물어야 합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">설비망 GIS가 전체 시스템에서 서 있는 자리</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-16-gis-utility-network-topology-migration-decision-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">설비망 GIS는 단독으로 존재하지 않습니다. 앞단에는 설비 자산관리 시스템(전주·배관·케이블의 제원, 설치일, 점검 이력)이 있고, 그 데이터가 네트워크 토폴로지 모델로 들어가 연결 관계와 방향성을 갖춥니다. 그 위에서 트레이스·분석 엔진이 "이 지점 상류에 뭐가 있는가", "이 설비가 끊기면 하류 몇 곳이 영향받는가" 같은 질문에 답하고, 마지막으로 그 결과가 운영 대시보드와 현장 작업자 앱에 뿌려집니다. 토폴로지 모델을 무엇으로 짓느냐가 바로 이 중간 레이어의 선택이고, 위아래 레이어가 그 선택에 맞춰 달라집니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택지와 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">선택지</th><th style="border:1px solid #ddd; padding:8px;">강점</th><th style="border:1px solid #ddd; padding:8px;">약점</th><th style="border:1px solid #ddd; padding:8px;">적합한 경우</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">Esri Geometric Network(레거시)</td><td style="border:1px solid #ddd; padding:8px;">기존 투자 유지, 당장 변경 없음</td><td style="border:1px solid #ddd; padding:8px;">단계적 폐기 진행 중, 신규 기능 없음</td><td style="border:1px solid #ddd; padding:8px;">단기 안정 운영이 우선일 때</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">Esri Utility Network</td><td style="border:1px solid #ddd; padding:8px;">전력조류·압력계산 등 도메인 룰 기본 제공</td><td style="border:1px solid #ddd; padding:8px;">라이선스·마이그레이션 비용, 학습 곡선</td><td style="border:1px solid #ddd; padding:8px;">도메인 특화 연산이 실제로 필요할 때</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">PostGIS + 그래프 자체 구축</td><td style="border:1px solid #ddd; padding:8px;">라이선스 종속 없음, 필요한 만큼만 구현</td><td style="border:1px solid #ddd; padding:8px;">도메인 룰은 직접 구현해야 함</td><td style="border:1px solid #ddd; padding:8px;">단순 연결 추적·상류 조회 수준이면 충분할 때</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">서드파티 확장(ArcFM 등)</td><td style="border:1px solid #ddd; padding:8px;">업무 특화 워크플로우 제공</td><td style="border:1px solid #ddd; padding:8px;">추가 라이선스, 벤더 종속 심화</td><td style="border:1px solid #ddd; padding:8px;">현장 업무 특화 기능이 더 필요할 때</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">여기서 가장 먼저 물어야 할 질문은 "우리가 전력조류 계산이나 압력 시뮬레이션 같은 도메인 특화 연산까지 필요한가"입니다. 단순히 "이 설비가 끊기면 하류에 뭐가 있는지"를 그래프 탐색으로 묻는 수준이라면, PostGIS 위에 방향성 그래프를 직접 얹는 것으로 충분한 경우가 많습니다. 반대로 부하 분산, 고장 파급 범위를 물리 법칙 기반으로 계산해야 한다면 자체 구축은 처음부터 선택지에서 제외하는 게 맞습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">적용 예시</div>
+
+<pre style="background-color:#f4f4f4; padding:14px; font-family:monospace; font-size:14px; overflow-x:auto;">
+-- PostGIS 위에서 간단한 상류 추적(재귀 CTE)
+WITH RECURSIVE upstream AS (
+  SELECT id, upstream_id, 0 AS depth
+  FROM facility_edges
+  WHERE id = :target_facility_id
+
+  UNION ALL
+
+  SELECT e.id, e.upstream_id, u.depth + 1
+  FROM facility_edges e
+  JOIN upstream u ON e.id = u.upstream_id
+  WHERE u.depth &lt; 50  -- 무한 루프 방지
+)
+SELECT * FROM upstream ORDER BY depth;
+</pre>
+
+<pre style="background-color:#f4f4f4; padding:14px; font-family:monospace; font-size:14px; overflow-x:auto;">
+# 전환 영향도 체크리스트 (Geometric Network → Utility Network)
+1. 지오메트릭 네트워크에 직접 의존하는 커스텀 스크립트/트레이스 로직 목록화
+2. 현장 앱이 네트워크 API를 직접 호출하는지, 중간 서비스 계층을 거치는지 확인
+3. 데이터 마이그레이션 시 토폴로지 규칙(연결성 검증)이 그대로 유지되는지 샘플 비교
+</pre>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실무 포인트</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">가장 흔한 실수는 "일단 Utility Network로 옮기고 나중에 최적화하자"는 접근입니다. 마이그레이션 자체가 데이터 모델 재설계에 가까운 작업이라, 전환 범위를 먼저 좁히지 않으면 일정이 끝없이 늘어납니다. 지오메트릭 네트워크에 직접 의존하는 스크립트를 먼저 목록화하고, 그중 실제로 도메인 연산이 필요한 부분과 단순 조회로 충분한 부분을 나누는 작업이 선행돼야 합니다. 자체 구축을 선택했다면, 재귀 쿼리의 깊이 제한이나 순환 참조 방지 로직을 반드시 넣어야 합니다 — 설비망은 운영 중 오결선으로 순환 구조가 생기는 경우가 실제로 있습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 프로젝트 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 현재 운영 중인 네트워크 분석 요구사항을 "단순 연결 조회"와 "도메인 특화 연산"으로 분류합니다. 2) 도메인 연산이 필요하면 Utility Network 전환을 전제로 마이그레이션 범위부터 목록화합니다. 3) 단순 조회 수준이면 PostGIS 기반 PoC로 상류·하류 추적 쿼리의 응답 속도부터 검증합니다. 4) 어느 쪽이든 실제 운영 데이터의 일부로 먼저 전환해 결과를 비교한 뒤 전사 적용 일정을 짭니다. 5) 전환 완료 후에도 레거시 모델과 병행 운영 기간을 두어 트레이스 결과가 일치하는지 교차 검증합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — 설비망 GIS 선택은 "어느 제품이 좋은가"가 아니라 "도메인 특화 연산이 실제로 필요한가"로 먼저 가지를 쳐야 합니다. 단순 연결 추적 수준이면 PostGIS 위에 직접 토폴로지를 구축하는 것도 충분한 대안입니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">#설비망GIS #UtilityNetwork #PostGIS #네트워크토폴로지 #전력가스통신 #GIS전략</p>
+
+</body>
+</html>

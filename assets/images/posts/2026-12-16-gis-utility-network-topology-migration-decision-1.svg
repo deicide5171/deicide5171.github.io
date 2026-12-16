@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect x="0" y="0" width="800" height="450" fill="#ffffff"/>
+
+  <text x="400" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">설비망 GIS 구조 — 자산 DB에서 현장 앱까지</text>
+
+  <rect x="30" y="70" width="150" height="60" rx="8" fill="#eef4ff" stroke="#3b6fd6" stroke-width="1.5"/>
+  <text x="105" y="95" text-anchor="middle" font-size="13" fill="#1a3a6b">설비 자산 DB</text>
+  <text x="105" y="113" text-anchor="middle" font-size="11" fill="#1a3a6b">전주·배관·케이블</text>
+
+  <path d="M180 100 L230 100" stroke="#888" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="230" y="70" width="190" height="60" rx="8" fill="#fff4e8" stroke="#d6873b" stroke-width="1.5"/>
+  <text x="325" y="92" text-anchor="middle" font-size="13" font-weight="bold" fill="#7a4a12">네트워크 토폴로지 모델</text>
+  <text x="325" y="110" text-anchor="middle" font-size="11" fill="#7a4a12">연결·방향성·상류-하류 관계</text>
+
+  <path d="M420 100 L470 100" stroke="#888" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="470" y="70" width="150" height="60" rx="8" fill="#eaf7ec" stroke="#3a9552" stroke-width="1.5"/>
+  <text x="545" y="92" text-anchor="middle" font-size="13" font-weight="bold" fill="#1f5c30">트레이스·분석 엔진</text>
+  <text x="545" y="110" text-anchor="middle" font-size="11" fill="#1f5c30">상류 추적, 영향 범위</text>
+
+  <path d="M620 100 L670 100" stroke="#888" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="670" y="70" width="100" height="60" rx="8" fill="#f2eefc" stroke="#7a5bd6" stroke-width="1.5"/>
+  <text x="720" y="92" text-anchor="middle" font-size="12" fill="#3a2a6b">운영 대시보드</text>
+  <text x="720" y="110" text-anchor="middle" font-size="11" fill="#3a2a6b">·현장 앱</text>
+
+  <line x1="30" y1="160" x2="775" y2="160" stroke="#ddd" stroke-width="1"/>
+
+  <text x="400" y="190" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">토폴로지 모델, 무엇으로 지을 것인가</text>
+
+  <rect x="40" y="210" width="220" height="100" rx="8" fill="#fafafa" stroke="#999" stroke-width="1"/>
+  <text x="150" y="235" text-anchor="middle" font-size="13" font-weight="bold" fill="#444">Geometric Network</text>
+  <text x="150" y="255" text-anchor="middle" font-size="11" fill="#c84b4b">단계적 EOL 진행 중</text>
+  <text x="150" y="275" text-anchor="middle" font-size="11" fill="#333">기존 자산 많으면</text>
+  <text x="150" y="292" text-anchor="middle" font-size="11" fill="#333">전환 비용이 핵심 변수</text>
+
+  <rect x="290" y="210" width="220" height="100" rx="8" fill="#fafafa" stroke="#999" stroke-width="1"/>
+  <text x="400" y="235" text-anchor="middle" font-size="13" font-weight="bold" fill="#444">Utility Network</text>
+  <text x="400" y="255" text-anchor="middle" font-size="11" fill="#1f5c30">Esri 권장 후속 모델</text>
+  <text x="400" y="275" text-anchor="middle" font-size="11" fill="#333">전력조류 등 도메인 룰</text>
+  <text x="400" y="292" text-anchor="middle" font-size="11" fill="#333">기본 제공, 라이선스 종속</text>
+
+  <rect x="540" y="210" width="220" height="100" rx="8" fill="#fafafa" stroke="#999" stroke-width="1"/>
+  <text x="650" y="235" text-anchor="middle" font-size="13" font-weight="bold" fill="#444">PostGIS + 그래프</text>
+  <text x="650" y="255" text-anchor="middle" font-size="11" fill="#1a3a6b">자체 구축</text>
+  <text x="650" y="275" text-anchor="middle" font-size="11" fill="#333">단순 연결 추적엔 충분</text>
+  <text x="650" y="292" text-anchor="middle" font-size="11" fill="#333">도메인 룰은 직접 구현</text>
+
+  <line x1="30" y1="330" x2="775" y2="330" stroke="#ddd" stroke-width="1"/>
+
+  <text x="400" y="355" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">판단 기준 — 질문 하나로 가지치기</text>
+
+  <rect x="80" y="370" width="300" height="55" rx="6" fill="#ffecec" stroke="#c84b4b" stroke-width="1.5"/>
+  <text x="230" y="392" text-anchor="middle" font-size="12" fill="#7a1f1f">전력조류·압력계산 등</text>
+  <text x="230" y="409" text-anchor="middle" font-size="12" fill="#7a1f1f">도메인 연산이 필요한가?</text>
+
+  <rect x="420" y="370" width="300" height="55" rx="6" fill="#eaf7ec" stroke="#3a9552" stroke-width="1.5"/>
+  <text x="570" y="392" text-anchor="middle" font-size="12" fill="#1f5c30">연결 관계 조회·단순 추적만</text>
+  <text x="570" y="409" text-anchor="middle" font-size="12" fill="#1f5c30">필요하면 자체 구축 고려</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#888"/>
+    </marker>
+  </defs>
+</svg>
