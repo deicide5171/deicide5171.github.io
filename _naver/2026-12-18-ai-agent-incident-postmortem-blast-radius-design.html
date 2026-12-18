@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>"그 변경, 에이전트가 한 거예요? 사람이 한 거예요?" — AI 에이전트 장애 포스트모템에 재현성과 블라스트 반경을 미리 설계해 넣기</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">"그 변경, 에이전트가 한 거예요? 사람이 한 거예요?" — AI 에이전트 장애 포스트모템에 재현성과 블라스트 반경을 미리 설계해 넣기</div>
+<p style="font-size:14px; color:#999;">시스템 설계</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — 에이전트가 섞인 장애의 사후 분석은 '커밋 하나, 작성자 한 명'을 전제로 한 기존 포스트모템 틀로는 풀리지 않습니다. 2026년 업계 사고 사례들이 공통으로 짚는 두 가지 — 재현 가능한 실행 기록(replay fixture)과 상관된 변경의 범위(blast radius) — 를 장애가 나기 전에 어떻게 시스템에 미리 심어 둘 것인지 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 판단이 필요한가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"그 변경, 에이전트가 자동으로 한 거예요? 아니면 사람이 배포한 거예요?" 장애 대응 중에 이 질문에 바로 답하지 못하는 팀이 늘고 있습니다. 2026년 업계 집계에 따르면 조직들의 장애 발생률이 전년 대비 31.6% 늘었고, 야간·주말 페이지도 83% 늘었습니다. 원인을 들여다보면 공통점이 있습니다 — 사람이 커밋 하나를 올리고 배포하던 단위가 아니라, 에이전트 한 세션이 짧은 시간에 여러 서비스·여러 자원에 걸쳐 상관된 변경을 만들어내는 단위로 장애가 시작된다는 점입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">기존 포스트모템 템플릿은 이 단위를 다루도록 설계돼 있지 않습니다. "누가, 언제, 무엇을 배포했는가"라는 타임라인은 사람 한 명이 커밋 하나를 올리는 선형적 변경을 전제로 짜여 있습니다. 에이전트가 한 번의 실행에서 배포 설정을 고치고, 동시에 DB 마이그레이션을 걸고, CRM 레코드를 일괄 수정했다면, 이건 "커밋 하나"가 아니라 "상관된 변경 묶음"이고, 포스트모템은 그 묶음 전체의 경계부터 다시 그려야 합니다. 사람이 만든 장애는 재현이 비교적 쉽지만, 에이전트가 만든 장애는 다릅니다. 같은 프롬프트를 다시 넣어도 모델 응답이 결정적이지 않을 수 있고, 그 순간 호출한 도구들의 상태도 이미 바뀌어 있습니다. 그래서 "재현해서 원인을 찾는다"는 기존 포스트모템의 핵심 동작 자체가 흔들립니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-18-ai-agent-incident-postmortem-blast-radius-design-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">에이전트 오케스트레이터가 한 세션을 실행하면, 그 세션은 배포 시스템·데이터베이스·내부 API·외부 SaaS 같은 여러 도구를 순서대로 혹은 병렬로 호출합니다. 기존 관측 가능성 파이프라인은 이 호출들을 각 서비스 관점에서만 기록합니다. 이 조각난 기록을 하나로 묶는 열쇠가 세션 단위 상관관계 ID입니다. 이 ID가 모든 도구 호출에 전파돼 있어야, 장애가 터졌을 때 "이 세션이 정확히 어떤 자원들을 건드렸는가"라는 블라스트 반경을 재구성할 수 있습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택지와 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">선택지</th><th style="border:1px solid #ddd; padding:8px;">강점</th><th style="border:1px solid #ddd; padding:8px;">약점</th><th style="border:1px solid #ddd; padding:8px;">적합한 경우</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">기존 템플릿 + "AI 관여" 필드만 추가</td><td style="border:1px solid #ddd; padding:8px;">구현 비용 거의 없음</td><td style="border:1px solid #ddd; padding:8px;">상관관계 재구성 불가</td><td style="border:1px solid #ddd; padding:8px;">에이전트가 읽기 전용 작업만 할 때</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">전체 실행을 replay fixture로 전량 기록</td><td style="border:1px solid #ddd; padding:8px;">세션 전체 재생·분석 가능</td><td style="border:1px solid #ddd; padding:8px;">저장 비용·민감정보 위험</td><td style="border:1px solid #ddd; padding:8px;">쓰기 권한 있는 핵심 에이전트</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">기존 OTel 파이프라인에 상관관계 ID만 태깅</td><td style="border:1px solid #ddd; padding:8px;">기존 인프라 재사용</td><td style="border:1px solid #ddd; padding:8px;">모델 입출력까지는 재현 안 됨</td><td style="border:1px solid #ddd; padding:8px;">트레이싱이 잘 갖춰진 조직</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">세 번째 선택지가 대부분의 조직에 현실적인 출발점입니다. 쓰기 권한이 큰 핵심 에이전트에 한해서만 전체 실행 기록까지 남기는 두 번째 선택지를 더하는 단계적 접근이 현실적입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">적용 예시</div>
+
+<pre style="background-color:#f4f4f4; padding:14px; font-family:monospace; font-size:14px; overflow-x:auto;">
+import uuid
+from opentelemetry import trace
+
+tracer = trace.get_tracer("agent-orchestrator")
+
+def run_tool_call(session_id, tool_name, payload):
+    with tracer.start_as_current_span(tool_name) as span:
+        span.set_attribute("agent.session_id", session_id)
+        span.set_attribute("agent.tool_name", tool_name)
+        return call_tool(tool_name, payload)
+
+session_id = str(uuid.uuid4())
+run_tool_call(session_id, "deploy_service", {})
+run_tool_call(session_id, "run_db_migration", {})
+</pre>
+
+<pre style="background-color:#f4f4f4; padding:14px; font-family:monospace; font-size:14px; overflow-x:auto;">
+# 포스트모템 템플릿에 추가할 체크리스트
+1. 이 장애에 관여한 에이전트 세션 ID가 있는가?
+2. 해당 세션이 건드린 전체 자원 목록(블라스트 반경)을 나열했는가?
+3. 입력·도구 호출 순서·모델 응답 로그에 접근 가능한가?
+4. 같은 입력을 재실행했을 때 같은 결과가 나오는가, 비결정적이었는가?
+</pre>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실무 포인트</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">가장 흔한 실수는 상관관계 ID를 사후에 끼워 넣으려는 시도입니다. 장애가 나고 나서 로그를 뒤지면, 애초에 태그가 없던 로그에서는 세션 경계 자체를 재구성할 수 없습니다. 두 번째 실수는 "재현해서 원인을 찾겠다"는 기존 습관을 그대로 가져오는 것입니다 — 모델 응답은 같은 입력에도 달라질 수 있으므로, 재현 가능성보다 "그 순간의 정확한 로그"가 우선입니다. 세 번째로, 블라스트 반경을 사람이 수작업으로 추적하게 두면 에이전트가 손댄 자원 중 일부를 놓치기 쉽습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 프로젝트 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 현재 포스트모템 템플릿에 "에이전트 관여 여부"와 "블라스트 반경" 항목이 있는지 점검합니다. 2) 에이전트 오케스트레이터가 모든 하위 도구 호출에 세션 상관관계 ID를 전파하도록 계측을 추가합니다. 3) 기존 분산 트레이싱·로그 파이프라인에 이 ID를 속성으로 흘려보냅니다. 4) 쓰기 권한이 큰 핵심 에이전트에 한해 전체 실행 기록을 별도 저장소에 남기는 범위를 정합니다. 5) 포스트모템 프로세스에 "세션 ID로 블라스트 반경 조회" 단계를 추가합니다. 6) 모의 장애 훈련으로 실제 조회가 가능한지 검증합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — 모델 응답의 비결정성 때문에 "재현해서 원인을 찾는다"보다 "그 순간의 정확한 실행 기록을 미리 남겨 둔다"가 우선입니다. 상관관계 ID는 장애가 나기 전에 계측돼 있어야 하며, 사후에 끼워 넣을 수 없습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">#포스트모템 #AI에이전트 #장애대응 #관측가능성 #블라스트반경</p>
+
+</body>
+</html>
