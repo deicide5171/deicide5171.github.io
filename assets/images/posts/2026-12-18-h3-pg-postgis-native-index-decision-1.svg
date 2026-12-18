@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect x="0" y="0" width="800" height="450" fill="#ffffff"/>
+
+  <text x="400" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">H3 변환·집계를 어느 레이어에서 할 것인가</text>
+
+  <rect x="320" y="55" width="160" height="50" rx="8" fill="#eef4ff" stroke="#3b6fd6" stroke-width="1.5"/>
+  <text x="400" y="85" text-anchor="middle" font-size="13" fill="#1a3a6b">원시 위치 데이터</text>
+
+  <path d="M380 105 L220 150" stroke="#888" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M420 105 L580 150" stroke="#888" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="60" y="150" width="320" height="110" rx="10" fill="#fafafa" stroke="#999" stroke-width="1"/>
+  <text x="220" y="172" text-anchor="middle" font-size="13" font-weight="bold" fill="#444">기존: 애플리케이션 레이어 변환</text>
+  <text x="220" y="194" text-anchor="middle" font-size="11" fill="#333">서비스 코드에서 h3 라이브러리로</text>
+  <text x="220" y="210" text-anchor="middle" font-size="11" fill="#333">좌표 → 셀 변환 후 text/bigint 저장</text>
+  <text x="220" y="230" text-anchor="middle" font-size="11" fill="#c84b4b">해상도 변경 시 서비스 재배포 필요</text>
+  <text x="220" y="248" text-anchor="middle" font-size="11" fill="#333">B-tree 인덱스로 group by</text>
+
+  <rect x="420" y="150" width="320" height="110" rx="10" fill="#eaf7ec" stroke="#3a9552" stroke-width="1.5"/>
+  <text x="580" y="172" text-anchor="middle" font-size="13" font-weight="bold" fill="#1f5c30">신규: h3_postgis 네이티브 처리</text>
+  <text x="580" y="194" text-anchor="middle" font-size="11" fill="#1f5c30">geometry 그대로 적재</text>
+  <text x="580" y="210" text-anchor="middle" font-size="11" fill="#1f5c30">h3index 타입 + GiST 인덱스(실험적)</text>
+  <text x="580" y="230" text-anchor="middle" font-size="11" fill="#1f5c30">해상도 변경 = 쿼리 수정만으로 가능</text>
+  <text x="580" y="248" text-anchor="middle" font-size="11" fill="#1f5c30">SQL 한 번으로 변환+집계+공간질의</text>
+
+  <path d="M220 260 L220 300" stroke="#888" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M580 260 L580 300" stroke="#888" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M220 335 L350 335" stroke="#888" stroke-width="2"/>
+  <path d="M580 335 L450 335" stroke="#888" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="300" y="305" width="200" height="60" rx="8" fill="#eef4ff" stroke="#3b6fd6" stroke-width="1.5"/>
+  <text x="400" y="330" text-anchor="middle" font-size="12" fill="#1a3a6b">집계 API</text>
+  <text x="400" y="348" text-anchor="middle" font-size="11" fill="#1a3a6b">반경 안 밀집도</text>
+
+  <path d="M400 365 L400 400" stroke="#888" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="300" y="400" width="200" height="40" rx="8" fill="#f2eefc" stroke="#7a5bd6" stroke-width="1.5"/>
+  <text x="400" y="425" text-anchor="middle" font-size="12" fill="#3a2a6b">지도 집계 레이어</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#888"/>
+    </marker>
+  </defs>
+</svg>
