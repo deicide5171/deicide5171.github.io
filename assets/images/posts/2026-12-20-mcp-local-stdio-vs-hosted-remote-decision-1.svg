@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect x="0" y="0" width="800" height="450" fill="#ffffff"/>
+
+  <text x="400" y="28" text-anchor="middle" font-size="15" fill="#555">로컬 stdio MCP (위) vs 호스티드 원격 MCP (아래)</text>
+
+  <!-- Top: local stdio -->
+  <rect x="40" y="55" width="150" height="55" rx="8" fill="#f4f4f4" stroke="#999"/>
+  <text x="115" y="87" text-anchor="middle" font-size="13" fill="#222">에이전트 호스트</text>
+
+  <rect x="320" y="55" width="170" height="55" rx="8" fill="#f0f7f4" stroke="#03c75a" stroke-width="2"/>
+  <text x="405" y="80" text-anchor="middle" font-size="13" fill="#15803d">MCP 서버(stdio)</text>
+  <text x="405" y="97" text-anchor="middle" font-size="11" fill="#15803d">자식 프로세스</text>
+
+  <rect x="610" y="55" width="150" height="55" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+  <text x="685" y="87" text-anchor="middle" font-size="13" fill="#3730a3">로컬 리소스</text>
+
+  <text x="250" y="78" text-anchor="middle" font-size="11" fill="#555">표준입출력</text>
+  <text x="250" y="93" text-anchor="middle" font-size="10" fill="#999">(인증 없음)</text>
+
+  <!-- Bottom: hosted remote -->
+  <rect x="40" y="220" width="150" height="55" rx="8" fill="#f4f4f4" stroke="#999"/>
+  <text x="115" y="252" text-anchor="middle" font-size="13" fill="#222">에이전트 호스트</text>
+
+  <rect x="260" y="220" width="150" height="55" rx="8" fill="#fdecea" stroke="#d64545" stroke-width="2"/>
+  <text x="335" y="245" text-anchor="middle" font-size="13" fill="#9b1c1c">OAuth 인가·게이트웨이</text>
+  <text x="335" y="262" text-anchor="middle" font-size="11" fill="#9b1c1c">토큰 검증</text>
+
+  <rect x="480" y="220" width="150" height="55" rx="8" fill="#f0f7f4" stroke="#03c75a" stroke-width="2"/>
+  <text x="555" y="245" text-anchor="middle" font-size="13" fill="#15803d">MCP 서버(호스티드)</text>
+  <text x="555" y="262" text-anchor="middle" font-size="11" fill="#15803d">다수 사용자 공유</text>
+
+  <rect x="680" y="220" width="90" height="55" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+  <text x="725" y="252" text-anchor="middle" font-size="12" fill="#3730a3">사내 DB/API</text>
+
+  <text x="760" y="140" text-anchor="middle" font-size="12" fill="#555">여러 팀 · 여러 에이전트</text>
+  <rect x="610" y="150" width="35" height="24" rx="4" fill="#f4f4f4" stroke="#999"/>
+  <rect x="650" y="150" width="35" height="24" rx="4" fill="#f4f4f4" stroke="#999"/>
+  <rect x="690" y="150" width="35" height="24" rx="4" fill="#f4f4f4" stroke="#999"/>
+
+  <defs>
+    <marker id="arrowA" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#555"/>
+    </marker>
+  </defs>
+
+  <line x1="190" y1="82" x2="318" y2="82" stroke="#555" stroke-width="2" marker-end="url(#arrowA)"/>
+  <line x1="490" y1="82" x2="608" y2="82" stroke="#555" stroke-width="2" marker-end="url(#arrowA)"/>
+
+  <line x1="190" y1="247" x2="258" y2="247" stroke="#555" stroke-width="2" marker-end="url(#arrowA)"/>
+  <line x1="410" y1="247" x2="478" y2="247" stroke="#555" stroke-width="2" marker-end="url(#arrowA)"/>
+  <line x1="630" y1="247" x2="678" y2="247" stroke="#555" stroke-width="2" marker-end="url(#arrowA)"/>
+  <line x1="645" y1="190" x2="580" y2="218" stroke="#999" stroke-width="2" marker-end="url(#arrowA)"/>
+
+  <text x="400" y="330" text-anchor="middle" font-size="13" fill="#555">호스티드 경로는 인가 단계가 하나 더 생기지만, 서버 하나를 여럿이 함께 쓸 수 있다</text>
+</svg>
