@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>"위젯 하나 넣는데 번들 용량이 너무 커요" — Preact 11이 안정화된 지금, React 대신 쓸 수 있는가</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">"위젯 하나 넣는데 번들 용량이 너무 커요" — Preact 11이 안정화된 지금, React 대신 쓸 수 있는가</div>
+<p style="font-size:14px; color:#999;">STACK</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — 고객사 사이트에 끼워 넣는 임베드 위젯 하나 때문에 React 런타임 전체를 번들에 포함시켜야 하는 상황은 흔합니다. Preact 11이 정식 안정화되면서 Hydration 2.0과 기본 ref 전달 같은 변화가 들어온 지금, 언제 React 대신 Preact를 고를 수 있는지, 그리고 preact/compat이 메워주지 못하는 부분은 무엇인지 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 판단이 불거지는가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"이 배너/챗봇 위젯, 우리 고객사 사이트 아무 곳에나 한 줄만 넣으면 뜨게 해주세요." 임베드 위젯이나 사이드 패널처럼 호스트 페이지에 얹혀 돌아가는 프론트엔드를 만들어 본 적이 있다면 이 요구가 생각보다 까다롭다는 걸 압니다. 호스트 페이지는 이미 자기 프레임워크를 쓰고 있을 수도 있고, 네트워크 환경이 느린 사용자도 있는데, 위젯 하나 때문에 React 런타임을 통째로 더 내려받게 만들면 그 자체가 민원이 됩니다. 이럴 때 흔히 꺼내는 카드가 Preact입니다 — 같은 Virtual DOM·훅 API를 거의 그대로 쓰면서 런타임 크기는 React의 몇 분의 1 수준이기 때문입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">다만 지금까지 Preact를 선뜻 못 고른 이유 중 하나는 메이저 버전 전환기의 불안정함과 preact/compat 호환 레이어의 한계였습니다. 이 상황이 최근 바뀌었습니다. 2026년 9월 29일 Preact 11이 정식으로 stable 릴리스됐고, 약 1년의 베타 기간을 거친 끝에 Hydration 2.0, 기본 ref 전달, ESM 전용 번들링이라는 세 가지 핵심 변화가 안정 버전에 그대로 반영됐습니다. "아직 베타라 프로덕션엔 못 쓴다"는 이유는 더 이상 유효하지 않으므로, 지금이 "이 프로젝트, Preact로 가도 되는가"를 다시 판단해 볼 시점입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">요구사항을 기술 문제로 번역하기</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"위젯 번들 용량을 줄여주세요"는 겉보기엔 "더 가벼운 라이브러리로 바꿔주세요"처럼 들리지만, 실제로는 <b>React 생태계 라이브러리 의존성을 유지하면서 런타임만 교체할 수 있는가</b>라는 문제로 번역됩니다. 이미 React 라이브러리에 의존하는 기존 코드베이스를 Preact로 옮기는 것은 번들러에서 react와 react-dom을 preact/compat으로 별칭 처리해, 코드는 그대로 두고 런타임만 바꿔치기하는 전략에 기댑니다. 쓰고 있는 라이브러리가 preact/compat이 커버하는 React API만 쓴다면 전환은 설정 한 줄로 끝나지만, 최신 훅에 깊게 의존한다면 라이브러리 단위로 호환성을 하나하나 검증해야 합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-20-preact-11-stable-react-alternative-decision-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">빌드 단계에서는 번들러 설정에 alias를 넣어 기존 React 의존 코드를 그대로 두고 런타임만 바꿔칩니다. 배포 단계에서는 Preact 런타임이 포함된 위젯 번들이 호스트 페이지의 다른 스크립트와 전역 네임스페이스를 공유하지 않도록 격리해야 합니다 — 이건 React를 쓰든 Preact를 쓰든 임베드 위젯이라면 동일하게 신경 써야 하는 지점입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택 기준 비교</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">기준</th><th style="border:1px solid #ddd; padding:8px;">React</th><th style="border:1px solid #ddd; padding:8px;">Preact 11</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">런타임 크기</td><td style="border:1px solid #ddd; padding:8px;">수십 KB</td><td style="border:1px solid #ddd; padding:8px;">수 KB대로 경량</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">생태계</td><td style="border:1px solid #ddd; padding:8px;">가장 넓음</td><td style="border:1px solid #ddd; padding:8px;">compat 경유, 최신 기능 일부 미지원</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">Server Components</td><td style="border:1px solid #ddd; padding:8px;">공식 지원 발전 중</td><td style="border:1px solid #ddd; padding:8px;">미지원</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">적합한 대상</td><td style="border:1px solid #ddd; padding:8px;">대형 앱, 장기 유지보수</td><td style="border:1px solid #ddd; padding:8px;">임베드 위젯, 번들 크기가 KPI인 서비스</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">가르는 축은 "번들 크기가 실제로 제품 지표에 영향을 주는가"와 "의존 중인 React 라이브러리가 최신 기능에 얼마나 깊게 묶여 있는가"입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">적용 예시</div>
+
+<pre style="background-color:#f4f4f4; padding:14px; font-family:monospace; font-size:14px; overflow-x:auto;">
+// vite.config.js
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      "react": "preact/compat",
+      "react-dom": "preact/compat",
+      "react-dom/client": "preact/compat/client",
+    },
+  },
+});
+</pre>
+
+<pre style="background-color:#f4f4f4; padding:14px; font-family:monospace; font-size:14px; overflow-x:auto;">
+// Preact 11부터는 forwardRef 없이도 ref가 그대로 전달됨
+function Button({ ref, children, ...props }) {
+  return &lt;button ref={ref} {...props}&gt;{children}&lt;/button&gt;;
+}
+</pre>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실무 포인트</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">가장 먼저 해야 할 일은 실제 의존 라이브러리 목록을 뽑아 preact/compat 호환 여부를 하나씩 확인하는 것입니다. 특히 React 19 이후 등장한 훅(use() 등)에 의존하는 라이브러리는 아직 완전히 받쳐지지 않았다는 보고가 있으므로 직접 테스트해야 합니다. 두 번째로, Signals는 Preact 코어와 별개의 선택적 패키지라는 점을 혼동하지 말아야 합니다. 세 번째로, Hydration 2.0 같은 내부 변화는 SSR을 쓰는 프로젝트에서 동작 차이가 생길 수 있으므로 전환 전 반드시 별도로 검증해야 합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 프로젝트 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 번들 크기가 실제로 제품 지표에 영향을 주는지 데이터로 확인합니다. 2) 의존 중인 React 라이브러리 목록을 뽑고 각 라이브러리가 쓰는 API 수준을 확인합니다. 3) 개발 환경에서 번들러 alias만 바꿔 빠르게 호환성을 시험합니다. 4) 깨지는 라이브러리가 나오면 대체 가능한지, 전환을 보류할지 결정합니다. 5) SSR 경로가 있다면 Hydration 2.0 동작을 별도로 검증한 뒤 단계적으로 배포합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — Preact 11 stable로 불안정성 문제는 해소됐지만, 최신 React 기능에 깊게 의존하는 라이브러리는 여전히 라이브러리 단위 검증이 필요합니다. Server Components 기반 대형 앱에는 아직 맞지 않습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">#STACK #Preact #React #번들크기 #프론트엔드스택</p>
+
+</body>
+</html>

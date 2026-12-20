@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>"센서 값만 보여주지 말고, 드론한테 다음 임무도 내려보내게 해주세요" — OGC API - Connected Systems 도입 판단</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">"센서 값만 보여주지 말고, 드론한테 다음 임무도 내려보내게 해주세요" — OGC API - Connected Systems 도입 판단</div>
+<p style="font-size:14px; color:#999;">GIS</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — 하천 수위 센서 값을 지도에서 보여주는 정도는 OGC SensorThings로 충분했지만, 드론·로봇에 임무를 내려보내고 그 실행 결과를 다시 받아야 하는 요구가 오면 SensorThings만으로는 모자랍니다. OGC가 정식 승인한 OGC API - Connected Systems v1.0이 "읽기"와 "제어"를 하나의 표준으로 묶는 지금, 기존 SensorThings 구축을 걷어내야 하는지 판단 기준을 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 판단이 불거지는가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"하천 수위 센서 값, 지도에서 실시간으로 보여주세요"는 이미 익숙한 요구고, OGC SensorThings API로 풀어 온 팀도 많습니다. 그런데 요구가 한 단계 더 나아가면 이야기가 달라집니다. "드론이 순찰하다가 이상 징후를 발견하면, 그 자리에서 추가 촬영 임무를 내려보내 주세요"나 "현장 로봇한테 다음 점검 경로를 원격으로 지시하게 해주세요" 같은 요구는 센서 값을 <b>읽는</b> 문제가 아니라 장치에 <b>명령을 내리는</b> 문제입니다. SensorThings API는 애초에 관측값을 발행·구독하는 데 최적화된 표준이라 이런 제어·임무 지시 기능은 설계 범위 밖에 있습니다. 그래서 이런 요구가 들어오면 팀들은 보통 벤더 전용 드론 관제 API나 사내 전용 프로토콜을 따로 붙이는 쪽으로 가고, 결과적으로 "센서 읽기는 표준 API, 장치 제어는 제각각 사내 API"로 시스템이 쪼개집니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">OGC는 이 공백을 공식 표준으로 메웠습니다. <b>OGC API - Connected Systems Standard v1.0</b>이 정식 승인·공개됐고, Part 2(Tasking)까지 Approved 상태로 함께 발표됐습니다. 이 표준은 센서뿐 아니라 로봇·드론·위성·제어 시스템까지 "연결된 시스템"으로 아울러, 관측값을 스트리밍하는 Data Streams of Observations뿐 아니라 그 시스템에 명령을 내리는 Control Streams of Commands까지 같은 API 체계 안에 정의합니다. 중요한 건 이 표준이 SensorThings를 대체하는 게 아니라 <b>연계</b>하도록 설계됐다는 점입니다 — Connected Systems는 SensorThings를 "연결된 표준" 중 하나로 명시해, 기존 SensorThings로 들어오는 관측값을 Connected Systems API 하나로 함께 조회할 수 있게 합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">요구사항을 기술 문제로 번역하기</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"드론한테 임무를 내려보내 주세요"는 실제로는 <b>단방향 관측값 수집 파이프라인을, 장치로의 명령 전달과 실행 결과 피드백까지 포함하는 양방향 체계로 확장하는 문제</b>로 번역됩니다. 기존 SensorThings 구조는 센서 → 플랫폼 방향의 데이터 흐름만 있으면 충분했습니다. 여기에 제어를 더하려면 플랫폼 → 장치 방향으로 "무엇을 하라"는 명령을 보내고, 장치가 그 명령을 수락·실행·완료했는지 상태를 다시 추적하는 완전히 새로운 흐름이 필요합니다. Connected Systems의 Control Streams는 바로 이 흐름을 표준 리소스 모델로 정의해, 드론 벤더가 바뀌어도 호출 방식 자체는 동일하게 유지할 수 있게 해 줍니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-20-ogc-api-connected-systems-tasking-decision-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">SensorThings만 있는 구조에서는 센서 → SensorThings API → 지도/대시보드로 이어지는 한 방향 흐름뿐입니다. 드론·로봇에 명령을 내려야 하면 이 흐름 바깥에 벤더 전용 제어 API가 별도로 존재하고, 둘은 서로 다른 인증·데이터 모델을 쓰기 때문에 관측 데이터와 명령 이력을 엮어 추적하기가 어렵습니다. Connected Systems를 얹은 구조에서는 같은 API 계층 안에 Data Streams(관측값 읽기)와 Control Streams(명령 보내기)가 나란히 존재해, 인과관계를 하나의 시스템에서 추적할 수 있습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택지와 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">선택지</th><th style="border:1px solid #ddd; padding:8px;">강점</th><th style="border:1px solid #ddd; padding:8px;">약점</th><th style="border:1px solid #ddd; padding:8px;">적합한 경우</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">SensorThings + 벤더 전용 제어 API</td><td style="border:1px solid #ddd; padding:8px;">구현 부담 없음</td><td style="border:1px solid #ddd; padding:8px;">인과관계 추적 어려움</td><td style="border:1px solid #ddd; padding:8px;">제어 대상이 단일 벤더뿐</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">전체를 Connected Systems로 신규 구축</td><td style="border:1px solid #ddd; padding:8px;">일관된 모델, 벤더 중립</td><td style="border:1px solid #ddd; padding:8px;">기존 자산 폐기 비용, 생태계 초기</td><td style="border:1px solid #ddd; padding:8px;">그린필드 신규 프로젝트</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">SensorThings 유지 + 제어만 Connected Systems</td><td style="border:1px solid #ddd; padding:8px;">기존 자산 보존</td><td style="border:1px solid #ddd; padding:8px;">두 표준 동시 운영 복잡도</td><td style="border:1px solid #ddd; padding:8px;">기존 구축 있고 제어 요구가 새로 생긴 경우</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">가르는 축은 "지금 당장 장치 제어가 필요한가"와 "제어 대상 벤더가 앞으로 늘어날 가능성이 있는가"입니다. 단일 벤더의 드론 하나만 제어하면 되는 소규모 프로젝트라면 벤더 SDK를 직접 쓰는 편이 오히려 빠릅니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">적용 예시</div>
+
+<pre style="background-color:#f4f4f4; padding:14px; font-family:monospace; font-size:14px; overflow-x:auto;">
+import requests
+
+def send_command(system_id, command_payload, token):
+    resp = requests.post(
+        f"https://cs.internal.example.com/systems/{system_id}/controlStreams/commands",
+        json=command_payload,
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    return resp.json()
+
+def get_command_status(command_id, token):
+    resp = requests.get(
+        f"https://cs.internal.example.com/commands/{command_id}",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    return resp.json()["status"]
+</pre>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실무 포인트</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">가장 먼저 짚을 함정은 "표준을 도입했으니 모든 드론·로봇 벤더가 바로 지원할 것"이라는 가정입니다. 구현체는 아직 참조 구현 수준이고, 상용 드론 플랫폼이 네이티브로 이 표준을 노출하는 경우는 드물어 중개 어댑터를 직접 작성해야 할 가능성이 높습니다. 두 번째로, 명령의 "실행 완료"와 "실행 성공"은 다른 개념이므로 결과 검증 로직은 별도로 설계해야 합니다. 세 번째로, 기존 SensorThings 데이터와 Connected Systems 데이터를 같은 화면에서 보여주려면 두 표준의 리소스 모델 차이를 흡수하는 매핑 레이어가 필요합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 프로젝트 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 지금 실제로 제어가 필요한 장치 종류와 벤더 수를 먼저 정리합니다. 2) 기존 SensorThings 자산을 유지할지 전면 이관할지 결정합니다(대부분 유지가 합리적). 3) 제어가 필요한 장치부터 Control Streams로 시범 도입하고 명령-실행 상태 추적을 검증합니다. 4) 벤더 SDK와 Connected Systems 사이 어댑터 작성 비용을 장치별로 견적 냅니다. 5) 관측 데이터와 제어 이력을 함께 볼 수 있는 매핑 레이어를 설계합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — Connected Systems는 SensorThings를 대체하지 않고 연계하도록 설계됐으므로 기존 구축을 버릴 필요가 없습니다. 벤더·장치 종류가 적다면 벤더 SDK 직접 사용이 더 합리적일 수 있습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">#GIS #OGC #ConnectedSystems #SensorThings #드론</p>
+
+</body>
+</html>
