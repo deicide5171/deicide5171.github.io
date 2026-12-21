@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>에이전트한테 '새 리포 하나 파주세요' 했더니 거부당했다 — 샌드박스 경계의 진짜 질문</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">에이전트한테 '새 리포 하나 파주세요' 했더니 거부당했다 — 샌드박스 경계의 진짜 질문</div>
+<p style="font-size:14px; color:#999;">AI</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — Claude Code 2.1.346(12월 11일)이 들여온 macOS 전용 sandbox.allowNewRepositories 옵션을 계기로, "기존 프로젝트 안에서 쓰기"와 "새 저장소를 만드는 쓰기"가 왜 같은 샌드박스 모델로 다룰 수 없는 다른 종류의 권한 질문인지 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 판단이 불거지는가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"이 레포 구조 참고해서 서브모듈로 새 서비스 하나 더 만들어 주세요"나 "비교해 볼 오픈소스 두어 개 클론해서 벤치마크 돌려 주세요" 같은 요구는 코딩 에이전트에게 일상적인 작업처럼 들립니다. 그런데 macOS에서 Claude Code를 샌드박스 모드로 쓰던 팀이라면 이 요구가 Operation not permitted 에러로 조용히 실패하는 경험을 한 번쯤 했을 것입니다. 원인은 에이전트의 능력 부족이 아니라 샌드박스 설계 그 자체에 있습니다. Claude Code 2.1.346(2026년 12월 11일 릴리스)이 sandbox.allowNewRepositories라는 macOS 전용 옵션을 새로 들여온 것도 바로 이 문제를 다루기 위해서입니다. 기본값은 꺼짐이고, 공식 문서는 이 옵션을 켜는 것이 "샌드박스를 약화시킨다"고 명시적으로 경고합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">요구사항을 기술 문제로 번역하기</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">에이전트 샌드박스는 보통 "이미 승인된 작업 디렉토리 하나 안에서 자유롭게 읽고 쓰게 하되, 그 바깥은 막는다"는 단순한 전제로 설계됩니다. 이 모델에서 git 저장소 하나를 클론하거나 초기화하는 행위는 얼핏 파일 몇 개 쓰기처럼 보이지만, 실제로는 새 디렉토리를 만들고 그 안에 독립된 .git 메타데이터와 자체적인 파일 소유권·권한 경계를 구성하는 완전히 다른 종류의 쓰기입니다. macOS 샌드박스 프로파일은 "이 경로 안에서 쓰기 허용"이라는 규칙을 미리 정적으로 선언해 두는데, 에이전트가 런타임에 새로 만드는 하위 디렉토리는 애초에 이 선언 목록에 없어 커널 레벨에서 거부당합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-21-claude-code-sandbox-new-repository-boundary-design-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">기본 설정에서는 샌드박스 커널 필터가 승인된 프로젝트 경로와 그 하위 범위만 쓰기를 허용하고, 그 바깥으로 나가는 mkdir + git clone/init 조합은 거부됩니다. allowNewRepositories를 켜면 이 필터가 "프로젝트 하위에 새로 생성되는 git 저장소"까지 허용 범위를 넓힙니다. 흥미로운 건 같은 릴리스에서 macOS·Linux 양쪽 모두 Claude Code 자신의 프로그램 파일을 읽기 전용으로 고정하는 변경도 함께 들어왔다는 점입니다. 에이전트 자신의 런타임은 한쪽에서 좁히면서, 에이전트가 다루는 산출물 쪽 경계는 다른 쪽에서 넓히는 비대칭 설계가 한 릴리스 안에 공존하는 것입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택지와 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">선택지</th><th style="border:1px solid #ddd; padding:8px;">강점</th><th style="border:1px solid #ddd; padding:8px;">약점</th><th style="border:1px solid #ddd; padding:8px;">적합한 경우</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">기본값 유지</td><td style="border:1px solid #ddd; padding:8px;">경계가 가장 좁고 명확함</td><td style="border:1px solid #ddd; padding:8px;">신규 리포 생성마다 실패</td><td style="border:1px solid #ddd; padding:8px;">기존 프로젝트 내 수정 위주</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">allowNewRepositories 켜기</td><td style="border:1px solid #ddd; padding:8px;">스캐폴딩·클론 자동화 가능</td><td style="border:1px solid #ddd; padding:8px;">쓰기 영역이 런타임에 넓어짐</td><td style="border:1px solid #ddd; padding:8px;">신규 프로젝트 생성이 반복적</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">사람이 빈 디렉토리 미리 생성</td><td style="border:1px solid #ddd; padding:8px;">설정 변경 없이 대부분 우회</td><td style="border:1px solid #ddd; padding:8px;">매번 사전 준비 필요</td><td style="border:1px solid #ddd; padding:8px;">신규 리포 생성이 가끔만 필요</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">셋 중 무엇을 고를지는 에이전트가 새 저장소를 만드는 일이 얼마나 자주 반복되는가에 달려 있습니다. 가끔 한 번 필요한 작업이라면 사람이 빈 폴더를 미리 만들어 넘기는 우회가 설정 변경보다 안전합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">적용 예시</div>
+
+<pre style="background-color:#f4f4f4; padding:14px; font-family:monospace; font-size:14px; overflow-x:auto;">
+// .claude/settings.json
+{
+  "sandbox": {
+    "allowNewRepositories": true
+  }
+}
+</pre>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">이 설정은 user 또는 managed 스코프로만 걸 수 있고, 공식 문서 기준으로 macOS에서만 명시적으로 지원됩니다. Linux·WSL2 환경이라면 의존하기 전에 실제로 새 디렉토리에서 git clone이나 git init이 성공하는지 직접 검증해야 합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실무 포인트</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">첫 번째 함정은 이 옵션을 범용 쓰기 권한 확장으로 오해하는 것입니다. 이 옵션이 넓히는 범위는 git 저장소 생성이라는 특정 동작뿐입니다. 두 번째 함정은 팀 전체에 managed 스코프로 켜 두고 안심하는 것입니다. 공식 문서가 샌드박스를 약화시킨다고 명시한 만큼, 켠 순간부터는 에이전트가 만든 모든 신규 저장소를 주기적으로 감사해야 합니다. 세 번째 함정은 macOS에서 되니 Linux/WSL2도 당연히 될 거라 가정하는 것입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 프로젝트 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 실제로 새 저장소가 필요한 작업인지, 기존 저장소 안 변경으로 충분한지 구분합니다. 2) 가끔 발생하는 요구라면 빈 디렉토리를 미리 만들어 넘기는 우회를 먼저 시도합니다. 3) 반복적으로 필요하면 개인 환경에서 먼저 켜고 며칠간 생성 패턴을 관찰합니다. 4) 문제 없으면 managed 스코프로 승격하되 감사 절차를 함께 만듭니다. 5) Linux/WSL2 혼용 팀은 해당 플랫폼에서 별도 검증 후에만 적용합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — "새 리포지토리를 만들어 주세요"는 작업 디렉토리 안 쓰기가 아니라 샌드박스 경계 자체를 확장하는 별개의 권한 질문입니다. 자동 승인하지 말고 opt-in으로 다뤄야 합니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">#AI #ClaudeCode #샌드박스 #에이전트보안</p>
+
+</body>
+</html>

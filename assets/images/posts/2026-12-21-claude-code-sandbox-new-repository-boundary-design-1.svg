@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect x="0" y="0" width="800" height="450" fill="#ffffff"/>
+
+  <text x="400" y="26" text-anchor="middle" font-size="15" fill="#555">기본 샌드박스(위) vs allowNewRepositories 켠 샌드박스(아래)</text>
+
+  <!-- Top: default -->
+  <rect x="60" y="60" width="220" height="90" rx="8" fill="#f0f7f4" stroke="#03c75a" stroke-width="2"/>
+  <text x="170" y="90" text-anchor="middle" font-size="12" fill="#15803d">승인된 프로젝트 디렉토리</text>
+  <text x="170" y="110" text-anchor="middle" font-size="11" fill="#15803d">(기존 파일 읽기/쓰기 허용)</text>
+  <text x="170" y="130" text-anchor="middle" font-size="11" fill="#15803d">git clone/init → 거부</text>
+
+  <rect x="340" y="80" width="140" height="50" rx="8" fill="#fdecea" stroke="#d64545" stroke-width="2"/>
+  <text x="410" y="100" text-anchor="middle" font-size="12" fill="#9b1c1c">새 디렉토리</text>
+  <text x="410" y="118" text-anchor="middle" font-size="11" fill="#9b1c1c">Operation not permitted</text>
+
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#555"/>
+    </marker>
+    <marker id="arrowSx" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#9b1c1c"/>
+    </marker>
+  </defs>
+
+  <line x1="282" y1="105" x2="338" y2="105" stroke="#9b1c1c" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrowSx)"/>
+
+  <!-- Bottom: allowNewRepositories -->
+  <rect x="60" y="230" width="220" height="90" rx="8" fill="#f0f7f4" stroke="#03c75a" stroke-width="2"/>
+  <text x="170" y="260" text-anchor="middle" font-size="12" fill="#15803d">승인된 프로젝트 디렉토리</text>
+  <text x="170" y="280" text-anchor="middle" font-size="11" fill="#15803d">(기존 파일 읽기/쓰기 허용)</text>
+  <text x="170" y="300" text-anchor="middle" font-size="11" fill="#15803d">+ 하위 신규 git 저장소 허용</text>
+
+  <rect x="340" y="250" width="160" height="50" rx="8" fill="#fff7f0" stroke="#e08a2e" stroke-width="2"/>
+  <text x="420" y="270" text-anchor="middle" font-size="12" fill="#9a5b16">새 git 저장소</text>
+  <text x="420" y="288" text-anchor="middle" font-size="11" fill="#9a5b16">clone/init 성공</text>
+
+  <rect x="560" y="250" width="180" height="50" rx="8" fill="#fdecea" stroke="#d64545" stroke-width="2"/>
+  <text x="650" y="270" text-anchor="middle" font-size="11" fill="#9b1c1c">샌드박스 약화 경고</text>
+  <text x="650" y="288" text-anchor="middle" font-size="10" fill="#9b1c1c">→ 주기적 감사 필요</text>
+
+  <line x1="282" y1="275" x2="338" y2="275" stroke="#555" stroke-width="2" marker-end="url(#arrowS)"/>
+  <line x1="500" y1="275" x2="558" y2="275" stroke="#555" stroke-width="2" marker-end="url(#arrowS)"/>
+
+  <text x="400" y="400" text-anchor="middle" font-size="13" fill="#555">새 저장소 생성은 '프로젝트 내 쓰기'가 아니라 경계 확장이라는 별개의 권한 질문</text>
+</svg>
