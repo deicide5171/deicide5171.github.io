@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#1a1a1a">Gradle 빌드 파이프라인 — 설정 단계 vs 실행 단계</text>
+
+  <!-- Configuration phase box -->
+  <rect x="40" y="60" width="330" height="200" rx="10" fill="#fef3e0" stroke="#f9a825" stroke-width="2"/>
+  <text x="205" y="85" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a1a1a">설정(Configuration) 단계</text>
+
+  <rect x="60" y="100" width="120" height="45" rx="6" fill="#ffffff" stroke="#f9a825"/>
+  <text x="120" y="120" text-anchor="middle" font-size="11" fill="#333">settings.gradle.kts</text>
+  <text x="120" y="136" text-anchor="middle" font-size="10" fill="#777">루트 설정</text>
+
+  <rect x="60" y="155" width="120" height="45" rx="6" fill="#ffffff" stroke="#f9a825"/>
+  <text x="120" y="175" text-anchor="middle" font-size="11" fill="#333">buildSrc</text>
+  <text x="120" y="191" text-anchor="middle" font-size="10" fill="#777">공통 컨벤션 플러그인</text>
+
+  <rect x="200" y="100" width="150" height="45" rx="6" fill="#ffffff" stroke="#f9a825"/>
+  <text x="275" y="120" text-anchor="middle" font-size="11" fill="#333">모듈별 build.gradle.kts</text>
+  <text x="275" y="136" text-anchor="middle" font-size="10" fill="#777">각 모듈 설정</text>
+
+  <rect x="200" y="155" width="150" height="45" rx="6" fill="#ffffff" stroke="#f9a825"/>
+  <text x="275" y="175" text-anchor="middle" font-size="11" fill="#333">included build</text>
+  <text x="275" y="191" text-anchor="middle" font-size="10" fill="#777">독립 빌드 포함</text>
+
+  <text x="205" y="235" text-anchor="middle" font-size="11" fill="#c25e00" font-weight="bold">Gradle 9.9: Kotlin Build Tools API 기반 증분 컴파일 적용</text>
+
+  <!-- Arrow to execution -->
+  <path d="M400 160 L470 160" stroke="#888" stroke-width="2" fill="none" marker-end="url(#arrow3)"/>
+  <text x="435" y="148" text-anchor="middle" font-size="10" fill="#777">태스크 그래프</text>
+
+  <!-- Execution phase box -->
+  <rect x="480" y="60" width="290" height="200" rx="10" fill="#e6f4ea" stroke="#34a853" stroke-width="2"/>
+  <text x="625" y="85" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a1a1a">실행(Execution) 단계</text>
+
+  <rect x="500" y="100" width="250" height="40" rx="6" fill="#ffffff" stroke="#34a853"/>
+  <text x="625" y="124" text-anchor="middle" font-size="12" fill="#333">프로덕션/테스트 코드 컴파일</text>
+
+  <rect x="500" y="150" width="250" height="40" rx="6" fill="#ffffff" stroke="#34a853"/>
+  <text x="625" y="174" text-anchor="middle" font-size="12" fill="#333">테스트 실행</text>
+
+  <rect x="500" y="200" width="250" height="40" rx="6" fill="#ffffff" stroke="#34a853"/>
+  <text x="625" y="224" text-anchor="middle" font-size="12" fill="#333">패키징·아티팩트 생성</text>
+
+  <!-- Bottom note -->
+  <rect x="100" y="300" width="600" height="90" rx="8" fill="#fde8e8" stroke="#d93025" stroke-width="1.5"/>
+  <text x="400" y="325" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a1a">"빌드가 느려요" 진단 포인트</text>
+  <text x="400" y="348" text-anchor="middle" font-size="12" fill="#333">실행 단계만 최적화(캐시·병렬화)해도 설정 단계가 느리면 효과가 제한된다</text>
+  <text x="400" y="368" text-anchor="middle" font-size="12" fill="#333">--profile로 두 단계의 시간을 먼저 나눠 측정할 것</text>
+
+  <defs>
+    <marker id="arrow3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#888"/>
+    </marker>
+  </defs>
+</svg>
