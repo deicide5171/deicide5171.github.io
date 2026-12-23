@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#1a1a1a">AI 코딩 도구 공유 토큰 풀 — 사용량 거버넌스 구조</text>
+
+  <!-- Request sources -->
+  <g>
+    <rect x="20" y="70" width="150" height="50" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.5"/>
+    <text x="95" y="100" text-anchor="middle" font-size="13" fill="#1a1a1a">IDE 자동완성</text>
+
+    <rect x="20" y="135" width="150" height="50" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.5"/>
+    <text x="95" y="165" text-anchor="middle" font-size="13" fill="#1a1a1a">대화형 코딩 세션</text>
+
+    <rect x="20" y="200" width="150" height="50" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.5"/>
+    <text x="95" y="230" text-anchor="middle" font-size="13" fill="#1a1a1a">CI 리뷰 에이전트</text>
+
+    <rect x="20" y="265" width="150" height="50" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.5"/>
+    <text x="95" y="295" text-anchor="middle" font-size="13" fill="#1a1a1a">야간 배치 작업</text>
+  </g>
+
+  <!-- Arrows to routing -->
+  <path d="M170 95 L240 180" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M170 160 L240 190" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M170 225 L240 200" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M170 290 L240 210" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- Routing layer -->
+  <rect x="250" y="160" width="140" height="60" rx="8" fill="#fef3e0" stroke="#f9a825" stroke-width="1.5"/>
+  <text x="320" y="185" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a1a">라우팅 계층</text>
+  <text x="320" y="203" text-anchor="middle" font-size="11" fill="#444">모델·작업유형 분기</text>
+
+  <path d="M390 190 L460 190" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- Quota layer -->
+  <rect x="470" y="140" width="150" height="100" rx="8" fill="#fde8e8" stroke="#d93025" stroke-width="1.5"/>
+  <text x="545" y="162" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a1a">쿼터 계층</text>
+  <text x="545" y="182" text-anchor="middle" font-size="11" fill="#444">팀·개인·작업유형별</text>
+  <text x="545" y="198" text-anchor="middle" font-size="11" fill="#444">한도 배분</text>
+  <text x="545" y="218" text-anchor="middle" font-size="11" fill="#444">우선순위 강등</text>
+
+  <path d="M545 240 L545 280" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- Observation layer -->
+  <rect x="460" y="290" width="170" height="60" rx="8" fill="#e6f4ea" stroke="#34a853" stroke-width="1.5"/>
+  <text x="545" y="313" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a1a">관측·경보 계층</text>
+  <text x="545" y="331" text-anchor="middle" font-size="11" fill="#444">50/75/90% 임계값 경보</text>
+
+  <path d="M620 190 L700 190" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- Vendor shared pool -->
+  <rect x="660" y="150" width="120" height="90" rx="8" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.5"/>
+  <text x="720" y="185" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a1a">벤더</text>
+  <text x="720" y="203" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a1a">공유 토큰 풀</text>
+  <text x="720" y="221" text-anchor="middle" font-size="11" fill="#444">(종량제 청구)</text>
+
+  <text x="400" y="400" text-anchor="middle" font-size="12" fill="#777">요청 출처 → 라우팅 → 쿼터 배분 → 벤더 청구, 그리고 관측 계층이 쿼터로 피드백을 되돌린다</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#888"/>
+    </marker>
+  </defs>
+</svg>
