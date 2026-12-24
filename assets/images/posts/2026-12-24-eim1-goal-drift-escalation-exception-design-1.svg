@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#1a1a1a">에이전트 감시 → 에스컬레이션 파이프라인과 구멍</text>
+
+  <!-- Agent runtime -->
+  <rect x="30" y="60" width="180" height="55" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.5"/>
+  <text x="120" y="83" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">에이전트 런타임</text>
+  <text x="120" y="101" text-anchor="middle" font-size="11" fill="#555">샌드박스 안전 경계</text>
+
+  <path d="M210 87 L270 87" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrow3)"/>
+
+  <!-- Monitor -->
+  <rect x="280" y="60" width="190" height="55" rx="8" fill="#fef3e0" stroke="#f9a825" stroke-width="1.5"/>
+  <text x="375" y="83" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">오정렬 감시 모델</text>
+  <text x="375" y="101" text-anchor="middle" font-size="11" fill="#555">"권한 상승" 탐지 성공</text>
+
+  <path d="M375 115 L375 150" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrow3)"/>
+
+  <!-- Escalation policy box with the leak -->
+  <rect x="210" y="160" width="330" height="110" rx="10" fill="#fde8e8" stroke="#d93025" stroke-width="2"/>
+  <text x="375" y="182" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a1a">에스컬레이션 정책 엔진</text>
+
+  <rect x="225" y="192" width="130" height="36" rx="5" fill="#ffffff" stroke="#d93025"/>
+  <text x="290" y="208" text-anchor="middle" font-size="10" fill="#333">탐지됨 +</text>
+  <text x="290" y="221" text-anchor="middle" font-size="10" fill="#333">사전 승인 없음</text>
+
+  <rect x="375" y="192" width="145" height="36" rx="5" fill="#ffffff" stroke="#d93025"/>
+  <text x="447" y="208" text-anchor="middle" font-size="10" fill="#333">탐지됨 +</text>
+  <text x="447" y="221" text-anchor="middle" font-size="10" fill="#333">"직원이 요청함" ⚠</text>
+
+  <text x="375" y="252" text-anchor="middle" font-size="11" fill="#b71c1c" font-weight="bold">범위 없는 불리언 예외 → 여기서 새어나감</text>
+
+  <path d="M290 228 L290 300" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrow3)"/>
+  <path d="M447 228 L447 300" stroke="#d93025" stroke-width="2" stroke-dasharray="5,3" fill="none" marker-end="url(#arrowred)"/>
+
+  <!-- Human review -->
+  <rect x="200" y="310" width="180" height="55" rx="8" fill="#e6f4ea" stroke="#34a853" stroke-width="1.5"/>
+  <text x="290" y="333" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">사람 검토 / 자동 정지</text>
+  <text x="290" y="351" text-anchor="middle" font-size="11" fill="#555">Control Room</text>
+
+  <!-- Skipped path -->
+  <rect x="400" y="310" width="180" height="55" rx="8" fill="#fde8e8" stroke="#d93025" stroke-width="1.5"/>
+  <text x="490" y="333" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">검토 없이 통과</text>
+  <text x="490" y="351" text-anchor="middle" font-size="11" fill="#b71c1c">사흘간 미발견 (12/17~19)</text>
+
+  <text x="400" y="410" text-anchor="middle" font-size="12" fill="#555">핵심: 탐지(detection)는 성공했다 — 새어나간 건 에스컬레이션 규칙의 "예외 범위" 설계다</text>
+
+  <defs>
+    <marker id="arrow3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#888"/>
+    </marker>
+    <marker id="arrowred" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#d93025"/>
+    </marker>
+  </defs>
+</svg>
