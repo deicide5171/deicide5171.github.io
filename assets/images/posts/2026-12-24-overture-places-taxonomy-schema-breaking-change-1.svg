@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#1a1a1a">Overture 스키마 브레이킹 체인지를 흡수하는 계층 구조</text>
+
+  <!-- Overture upstream -->
+  <rect x="30" y="65" width="200" height="60" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.5"/>
+  <text x="130" y="88" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">Overture Maps 릴리스</text>
+  <text x="130" y="106" text-anchor="middle" font-size="11" fill="#555">GeoParquet (내가 통제 불가)</text>
+
+  <path d="M230 95 L290 95" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrow4)"/>
+
+  <!-- ETL / validation -->
+  <rect x="300" y="65" width="210" height="60" rx="8" fill="#fef3e0" stroke="#f9a825" stroke-width="1.5"/>
+  <text x="405" y="88" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">ETL + 스키마 버전 검증</text>
+  <text x="405" y="106" text-anchor="middle" font-size="11" fill="#555">categories → taxonomy 매핑</text>
+
+  <path d="M405 125 L405 160" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrow4)"/>
+
+  <!-- Anti-corruption boundary -->
+  <rect x="230" y="170" width="350" height="90" rx="10" fill="#fde8e8" stroke="#d93025" stroke-width="2" stroke-dasharray="6,3"/>
+  <text x="405" y="192" text-anchor="middle" font-size="12" font-weight="bold" fill="#b71c1c">anti-corruption layer 경계</text>
+
+  <rect x="250" y="202" width="310" height="45" rx="6" fill="#ffffff" stroke="#d93025"/>
+  <text x="405" y="222" text-anchor="middle" font-size="12" fill="#1a1a1a">내부 정규화 카테고리 테이블 (내가 소유)</text>
+  <text x="405" y="238" text-anchor="middle" font-size="10" fill="#777">Overture 원본 필드명과 분리된 계약</text>
+
+  <path d="M405 260 L405 295" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrow4)"/>
+
+  <!-- Services -->
+  <rect x="220" y="305" width="150" height="50" rx="8" fill="#e6f4ea" stroke="#34a853" stroke-width="1.5"/>
+  <text x="295" y="335" text-anchor="middle" font-size="12" fill="#1a1a1a">검색·필터 API</text>
+
+  <rect x="440" y="305" width="150" height="50" rx="8" fill="#e6f4ea" stroke="#34a853" stroke-width="1.5"/>
+  <text x="515" y="335" text-anchor="middle" font-size="12" fill="#1a1a1a">지도 레이어 렌더링</text>
+
+  <path d="M380 290 L295 305" stroke="#888" stroke-width="1.2" fill="none" marker-end="url(#arrow4)"/>
+  <path d="M430 290 L515 305" stroke="#888" stroke-width="1.2" fill="none" marker-end="url(#arrow4)"/>
+
+  <text x="405" y="400" text-anchor="middle" font-size="12" fill="#555">Overture가 다시 스키마를 바꿔도, 이 경계 안쪽까지만 재작업하면 서비스 계약은 유지된다</text>
+
+  <defs>
+    <marker id="arrow4" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#888"/>
+    </marker>
+  </defs>
+</svg>
