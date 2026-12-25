@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>공짜로 받아쓰던 지도 데이터, 멤버십 모델이 생겼다 — Overture Maps 후원 참여 판단 기준</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">공짜로 받아쓰던 지도 데이터, 멤버십 모델이 생겼다 — Overture Maps 후원 참여 판단 기준</div>
+<p style="font-size:14px; color:#999;">GIS</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — '전국 건물·POI 데이터는 Overture에서 무료로 받아쓰면 되잖아요'라는 전제가 흔들리기 시작했습니다. 2026년 12월 15일 Overture Maps Foundation이 14개 신규 회원과 함께 발표한 새 멤버십 모델은, 그냥 받아쓰는 것과 후원 멤버로 참여하는 것 사이에 처음으로 실질적인 경계를 긋습니다. 이 경계가 우리 서비스에 어떤 의미인지 판단 기준을 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 이야기인가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"지도에 전국 건물·도로·매장 정보가 다 나오게 해주세요"라는 요구 앞에서, 최근 1~2년 사이 많은 팀의 답은 자체 수집 대신 Overture Maps였습니다. AWS·Meta·Microsoft·TomTom이 세운 이 오픈 지리공간 데이터 재단은 GeoParquet 형식으로 전 세계 데이터를 무료로 공개해 왔고, "그냥 다운로드해서 쓰면 된다"는 전제가 당연하게 받아들여졌습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">2026년 12월 15일 발표된 소식은 이 전제에 처음으로 균열을 냅니다. Overture Maps Foundation이 14개 신규 회원(UCGIS, UNSW, 일본 첫 회원인 아오야마가쿠인대학·GeoTechnologies·Pacific Spatial Solutions 등)을 맞이하며 <b>새로운 멤버십 모델</b>을 함께 공개했습니다. 2027년 1월 1일부터 적용되는 이 모델은 회원사에게 "직접 구축해야 했던 인프라를 줄여주는 혜택"과, 특정 이니셔티브에 회원들이 자원을 모아 협업하는 "보충 후원 프로그램"을 새로 제공합니다. 2026년 7월 50개 회원을 돌파하며 2024년 대비 거의 두 배로 늘어난 이 재단이, 이제 "그냥 받아쓰는 비회원"과 "자원을 보태는 회원"을 구조적으로 구분하기 시작한 것입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">당장 데이터 라이선스가 바뀌는 건 아닙니다. 하지만 무료 데이터를 공짜로만 받아썼던 조직이 앞으로도 그래도 되는지, 아니면 의존도가 커진 지금 공식적인 참여자가 되어야 하는지는 라이선스와 별개로 판단해야 할 조직 차원의 질문이 됐습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">요구사항이 번역되는 지점</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"Overture 데이터로 전국 지도를 채워주세요"라는 요구는, 서비스가 그 데이터에 얼마나 깊이 의존하게 되는지에 따라 전혀 다른 조직적 판단으로 번역됩니다. 일회성·보조적 활용이라면 비회원으로 그냥 받아쓰는 것으로 충분합니다. 하지만 매장 검색·주소 정합처럼 핵심 기능이 Overture 스키마에 묶여 있다면, 재단의 로드맵 변경이 곧 우리 서비스의 장애로 이어질 수 있습니다. 지도 데이터가 업계 공통 인프라가 된 영역이라면, 그 인프라를 누가 유지하느냐에서 우리 조직만 무임승차하고 있는 건 아닌지도 돌아볼 지점입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-25-overture-maps-foundation-membership-sponsorship-governance-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">서비스 아키텍처 관점에서 Overture 데이터는 보통 원본 GeoParquet에서 자체 변환·정제 파이프라인을 거쳐 서비스 DB·타일로 들어옵니다. 지금까지 재단과 서비스 사이에는 아무런 공식 관계가 없었습니다. 새 멤버십 모델은 이 사이에 선택적 관계 레이어를 하나 끼워 넣습니다. 비회원은 그대로 원본을 받아 쓰고, 회원은 재단의 로드맵 논의에 참여하고 인프라 부담 일부를 재단이 대신 떠맡아주는 혜택을 받습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">선택지</th><th style="border:1px solid #ddd; padding:8px;">장점</th><th style="border:1px solid #ddd; padding:8px;">단점 / 위험</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">계속 비회원 유지</td><td style="border:1px solid #ddd; padding:8px;">비용 0, 의사결정 부담 없음</td><td style="border:1px solid #ddd; padding:8px;">스키마 변경을 사전 통지 없이 맞을 수 있음</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">일반 회원 가입</td><td style="border:1px solid #ddd; padding:8px;">변경 사전 인지, 커뮤니티 영향력</td><td style="border:1px solid #ddd; padding:8px;">의존도가 낮으면 비용 대비 실익이 애매함</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">보충 후원 프로그램 참여</td><td style="border:1px solid #ddd; padding:8px;">필요한 영역을 직접 개선에 반영</td><td style="border:1px solid #ddd; padding:8px;">가장 큰 투자, ROI 설명이 어려울 수 있음</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">자체 데이터로 전환</td><td style="border:1px solid #ddd; padding:8px;">외부 거버넌스 리스크 완전 제거</td><td style="border:1px solid #ddd; padding:8px;">비용이 가장 크고 전 세계 커버리지 포기</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">배경 지도 수준의 보조 역할이라면 비회원 유지가 합리적입니다. 하지만 서비스 핵심에 Overture 스키마가 깊이 박혀 있다면, 연회비는 "스키마가 깨져서 장애가 나는 리스크를 줄이는 보험"으로 재해석해야 합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 프로젝트 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 서비스 핵심 기능 중 Overture 데이터 의존 기능을 목록화해 의존도를 측정합니다. 2) 과거 스키마 변경 이력을 복기해 영향 범위를 가늠합니다. 3) 연회비를 "장애 예방 비용"으로 환산해 의사결정권자에게 제시합니다. 4) 회원 가입 여부와 무관하게 자체 파이프라인에 버전 고정과 변경 감지 알림부터 넣습니다. 5) 업종·지역 특화 데이터 품질이 경쟁력과 직결된다면 보충 후원 프로그램 참여를 별도 안건으로 다룹니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — 멤버십 가입 여부를 판단하기 전에, 먼저 자체 변환 파이프라인에 스키마 버전 고정과 변경 감지 알림부터 넣으세요. 회원이든 아니든 지금 당장 할 수 있는 최소한의 방어선입니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#03c75a;">#OvertureMaps #오픈데이터 #거버넌스 #오픈소스전략 #지도데이터</p>
+
+</body>
+</html>
