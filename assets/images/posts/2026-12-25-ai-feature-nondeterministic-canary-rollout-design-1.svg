@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#1a1a1a">결정적 카나리 vs AI 기능 롤아웃 — 추가되는 평가 레이어</text>
+
+  <text x="200" y="60" text-anchor="middle" font-size="13" font-weight="bold" fill="#4285f4">전통적인 결정적 카나리</text>
+
+  <rect x="50" y="75" width="110" height="50" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.5"/>
+  <text x="105" y="95" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">트래픽</text>
+  <text x="105" y="112" text-anchor="middle" font-size="10" fill="#555">1% → 5% → 25%</text>
+
+  <path d="M160 100 L220 100" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrowc)"/>
+
+  <rect x="230" y="75" width="110" height="50" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.5"/>
+  <text x="285" y="95" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">가드레일</text>
+  <text x="285" y="112" text-anchor="middle" font-size="10" fill="#555">에러율·지연</text>
+
+  <path d="M340 100 L400 100" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrowc)"/>
+
+  <rect x="410" y="75" width="130" height="50" rx="8" fill="#e6f4ea" stroke="#34a853" stroke-width="1.5"/>
+  <text x="475" y="95" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">즉시 판단</text>
+  <text x="475" y="112" text-anchor="middle" font-size="10" fill="#1b5e20">자동 승격 / 롤백</text>
+
+  <text x="400" y="150" text-anchor="middle" font-size="12" fill="#888">— — — — — — — — — — — — — — — — — — — — — — — — — — — —</text>
+
+  <text x="200" y="180" text-anchor="middle" font-size="13" font-weight="bold" fill="#f9a825">비결정적 AI 기능 롤아웃</text>
+
+  <rect x="50" y="195" width="110" height="50" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.5"/>
+  <text x="105" y="215" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">트래픽</text>
+  <text x="105" y="232" text-anchor="middle" font-size="10" fill="#555">모델·프롬프트 변형</text>
+
+  <path d="M160 220 L220 220" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrowc)"/>
+
+  <rect x="230" y="195" width="110" height="50" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.5"/>
+  <text x="285" y="215" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">가드레일</text>
+  <text x="285" y="232" text-anchor="middle" font-size="10" fill="#555">에러율·지연</text>
+
+  <path d="M340 220 L400 220" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrowc)"/>
+
+  <rect x="410" y="185" width="200" height="70" rx="10" fill="#fef3e0" stroke="#f9a825" stroke-width="2"/>
+  <text x="510" y="208" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">품질 평가 레이어 (신규)</text>
+  <text x="510" y="226" text-anchor="middle" font-size="10" fill="#555">LLM-judge / 사람 샘플링</text>
+  <text x="510" y="243" text-anchor="middle" font-size="10" fill="#b7791f">회귀 vs 정상 편차 구분</text>
+
+  <path d="M510 255 L510 290" stroke="#f9a825" stroke-width="1.5" fill="none" marker-end="url(#arroworange)"/>
+
+  <rect x="350" y="300" width="320" height="60" rx="8" fill="#fde8e8" stroke="#d93025" stroke-width="1.5"/>
+  <text x="510" y="323" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">느린 판단 — 더 많은 샘플·더 긴 soak time 필요</text>
+  <text x="510" y="343" text-anchor="middle" font-size="10" fill="#b71c1c">평가가 못 따라가면 트래픽 확대 속도도 늦춰야 함</text>
+
+  <text x="400" y="400" text-anchor="middle" font-size="12" fill="#555">핵심: 가드레일 지표 자체가 노이즈를 품고 있어 평가 레이어 없이는 승격 판단이 어렵다</text>
+
+  <defs>
+    <marker id="arrowc" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#888"/>
+    </marker>
+    <marker id="arroworange" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#f9a825"/>
+    </marker>
+  </defs>
+</svg>
