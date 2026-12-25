@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>script 태그로 붙여 쓰던 지도, v6로 올리면 그냥 깨진다 — MapLibre GL JS ESM 전용 전환 판단</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">script 태그로 붙여 쓰던 지도, v6로 올리면 그냥 깨진다 — MapLibre GL JS ESM 전용 전환 판단</div>
+<p style="font-size:14px; color:#999;">GIS</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — '지도 라이브러리도 최신 버전으로 올려주세요'라는 평범한 요구가 MapLibre GL JS v6에서는 깨지는 요구가 됩니다. UMD 번들과 CSP 빌드가 통째로 빠지고 ESM 전용으로 바뀌면서, script 태그로 붙여 쓰던 레거시 지도 페이지가 왜 소리 없이 하얗게 비는지, 지금 올려도 되는지 판단 기준을 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 이야기인가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"지도 라이브러리도 다른 의존성처럼 최신 버전으로 올려주세요." 보안 패치나 성능 개선을 이유로 흔히 받는 요구입니다. npm으로 관리하는 프로젝트라면 업데이트 한 번으로 끝나는 일처럼 들립니다. 그런데 MapLibre GL JS v6에서는 이 평범한 요구가 조용히 깨지는 요구로 바뀝니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">v5가 나온 지 겨우 8개월 만에 나온 v6의 가장 큰 변화는 기능 추가가 아니라 <b>배포 형식 자체를 ESM 전용으로 바꾼 것</b>입니다. 공식 마이그레이션 가이드는 v6부터 UMD 번들과 별도 CSP 빌드가 완전히 빠지고, 번들 파일 이름도 maplibre-gl.js에서 maplibre-gl.mjs로 바뀐다고 명시합니다. 번들러를 거치는 프로젝트는 영향이 거의 없지만, 오래된 관리자 페이지처럼 script 태그 한 줄로 지도를 붙여 쓰던 곳은 사정이 다릅니다. v6에는 그 스크립트 태그가 가리킬 UMD 빌드 자체가 없습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">요구사항이 번역되는 지점</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"최신 버전으로 올려주세요"라는 한 문장은 로딩 방식에 따라 완전히 다른 작업으로 갈립니다. 번들러를 거치는 모던 프론트엔드라면 영향이 작지만, 커스텀 셰이더의 pragma 변경이나 addImage 관련 API 변경점은 확인해야 합니다. CDN의 script 태그로 직접 붙인 레거시 페이지는 ESM 스크립트로 로딩 방식 자체를 바꾸거나 v5에 머무르는 선택을 해야 합니다. CSP가 엄격한 환경에서 별도 CSP 빌드를 쓰던 경우도 그 빌드가 함께 빠졌으므로 정책을 다시 설계해야 합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">같은 "버전 업"이라는 말이 어떤 팀에는 숫자 하나 바꾸는 일이고, 다른 팀에는 지도 로딩 아키텍처를 다시 짜는 일입니다. 이 구분을 먼저 하지 않으면 운영 중인 페이지가 하얗게 비는 사고로 이어집니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-25-maplibre-v6-esm-only-script-tag-migration-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">번들러 경로는 라이브러리의 배포 형식이 ESM인지 UMD인지가 번들러 설정 안에서 흡수됩니다. 반면 CDN 경로는 브라우저가 그 파일을 그대로 받아 전역 변수로 노출시키는 방식에 의존하는데, 이 전역 변수 노출이 바로 UMD 빌드가 하던 역할입니다. v6에서 UMD가 빠지면 이 메커니즘 자체가 사라지므로, CDN 경로로 붙인 페이지는 런타임 오류를 내거나 아무 오류 없이 지도만 빈 화면으로 남습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">선택지</th><th style="border:1px solid #ddd; padding:8px;">장점</th><th style="border:1px solid #ddd; padding:8px;">단점 / 비용</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">v5에 고정</td><td style="border:1px solid #ddd; padding:8px;">작업 비용 0, 당장 안전</td><td style="border:1px solid #ddd; padding:8px;">보안 패치·신규 기능에서 계속 뒤처짐</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">ESM 스크립트로 전환</td><td style="border:1px solid #ddd; padding:8px;">UMD 없이도 레거시 페이지 유지</td><td style="border:1px solid #ddd; padding:8px;">페이지 템플릿 전반 수정 필요</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">번들러 파이프라인 흡수</td><td style="border:1px solid #ddd; padding:8px;">장기적으로 가장 안정적</td><td style="border:1px solid #ddd; padding:8px;">초기 전환 비용이 가장 큼</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">대안 라이브러리 유지</td><td style="border:1px solid #ddd; padding:8px;">급한 불을 끔</td><td style="border:1px solid #ddd; padding:8px;">라이선스·기능 격차가 별도 문제로</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">운영 중인 페이지가 전부 번들러를 쓰는 조직이라면 그냥 올리면 됩니다. 문제는 여러 해에 걸쳐 쌓인 사내 대시보드처럼 script 태그로 지도를 붙인 페이지가 흩어져 있는 조직입니다. 이 경우 전수 조사 없이 일정에 넣으면 릴리스 당일에야 깨진 페이지를 발견하게 됩니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 프로젝트 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 먼저 어떻게 로딩하고 있는지 코드베이스 전체에서 script 태그 참조를 전수 조사합니다. 2) 번들러 경로부터 먼저 올려 다른 변경점을 조기에 검증합니다. 3) CDN 경로 페이지는 ESM 전환할지 번들러로 흡수할지 수명으로 판단합니다. 4) CSP가 걸린 환경은 스테이징에서 먼저 충돌 여부를 확인합니다. 5) 렌더링 결과를 스크린샷 diff로 비교해 눈에 안 띄는 변경을 잡습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — "버전 업"을 코드베이스 전수 조사 없이 일정에 넣지 마세요. script 태그로 붙인 레거시 페이지가 하나라도 있으면, 릴리스 당일 하얗게 빈 지도를 발견하게 됩니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#03c75a;">#MapLibre #웹지도 #마이그레이션 #ESM #프론트엔드</p>
+
+</body>
+</html>
