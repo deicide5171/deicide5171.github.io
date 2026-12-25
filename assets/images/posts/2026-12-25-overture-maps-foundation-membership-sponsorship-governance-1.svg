@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#1a1a1a">Overture Maps 의존도별 조직 참여 구조</text>
+
+  <!-- Overture foundation -->
+  <rect x="320" y="55" width="160" height="55" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.5"/>
+  <text x="400" y="78" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">Overture Maps</text>
+  <text x="400" y="96" text-anchor="middle" font-size="11" fill="#555">Foundation (재단)</text>
+
+  <path d="M400 110 L400 150" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrowo)"/>
+
+  <rect x="310" y="155" width="180" height="50" rx="8" fill="#f1f8e9" stroke="#34a853" stroke-width="1.5"/>
+  <text x="400" y="176" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">원본 GeoParquet</text>
+  <text x="400" y="194" text-anchor="middle" font-size="10" fill="#555">스키마·GERS ID</text>
+
+  <path d="M400 205 L220 250" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrowo)"/>
+  <path d="M400 205 L580 250" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrowo)"/>
+
+  <!-- Non-member -->
+  <rect x="100" y="255" width="240" height="90" rx="8" fill="#fde8e8" stroke="#d93025" stroke-width="1.5"/>
+  <text x="220" y="280" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">비회원 (지금까지 기본값)</text>
+  <text x="220" y="300" text-anchor="middle" font-size="10" fill="#555">자체 변환 파이프라인</text>
+  <text x="220" y="318" text-anchor="middle" font-size="10" fill="#555">스키마 변경 사전 통지 없음</text>
+  <text x="220" y="334" text-anchor="middle" font-size="10" fill="#b71c1c">핵심 의존 시 리스크 ↑</text>
+
+  <!-- Member -->
+  <rect x="460" y="255" width="240" height="90" rx="8" fill="#e6f4ea" stroke="#34a853" stroke-width="1.5"/>
+  <text x="580" y="280" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">회원 / 보충 후원</text>
+  <text x="580" y="300" text-anchor="middle" font-size="10" fill="#555">로드맵 논의 참여</text>
+  <text x="580" y="318" text-anchor="middle" font-size="10" fill="#555">인프라 부담 일부 이관</text>
+  <text x="580" y="334" text-anchor="middle" font-size="10" fill="#1b5e20">업종·지역 품질 공동 개선</text>
+
+  <rect x="150" y="375" width="500" height="55" rx="8" fill="#fff7f0" stroke="#e08a2e" stroke-width="1.5"/>
+  <text x="400" y="398" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">판단 기준: 라이선스가 아니라 "핵심 기능의 의존 깊이"</text>
+  <text x="400" y="416" text-anchor="middle" font-size="11" fill="#555">보조적 활용 → 비회원 유지 / 핵심 파이프라인 → 회원·후원 검토</text>
+
+  <defs>
+    <marker id="arrowo" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#888"/>
+    </marker>
+  </defs>
+</svg>
