@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#1a1a1a">GTFS-realtime 트립 대체 데이터 흐름 구조도</text>
+
+  <!-- Static GTFS -->
+  <rect x="30" y="80" width="160" height="60" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.5"/>
+  <text x="110" y="105" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">정적 GTFS</text>
+  <text x="110" y="124" text-anchor="middle" font-size="11" fill="#555">노선·정류장·시간표</text>
+
+  <path d="M190 110 L260 110" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrowg)"/>
+
+  <!-- TripUpdate -->
+  <rect x="270" y="55" width="200" height="55" rx="8" fill="#fef3e0" stroke="#f9a825" stroke-width="1.5"/>
+  <text x="370" y="78" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">TripUpdate</text>
+  <text x="370" y="97" text-anchor="middle" font-size="10" fill="#555">schedule_relationship: REPLACEMENT / NEW</text>
+
+  <!-- Alert -->
+  <rect x="270" y="120" width="200" height="55" rx="8" fill="#fce8e6" stroke="#d93025" stroke-width="1.5"/>
+  <text x="370" y="143" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">Alert</text>
+  <text x="370" y="162" text-anchor="middle" font-size="10" fill="#555">cause: SPECIAL_EVENT</text>
+
+  <path d="M370 110 L370 120" stroke="#888" stroke-width="1" stroke-dasharray="3,2" fill="none"/>
+  <text x="480" y="105" text-anchor="middle" font-size="10" fill="#555">같은 사건을</text>
+  <text x="480" y="118" text-anchor="middle" font-size="10" fill="#555">가리키는 한 쌍</text>
+
+  <path d="M475 85 L560 85" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrowg)"/>
+  <path d="M475 148 L560 148" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrowg)"/>
+
+  <!-- Realtime update layer -->
+  <rect x="570" y="55" width="200" height="120" rx="10" fill="#f1f3f4" stroke="#999" stroke-width="1.5"/>
+  <text x="670" y="80" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">실시간 갱신 레이어</text>
+  <text x="670" y="102" text-anchor="middle" font-size="10" fill="#555">OpenTripPlanner</text>
+  <text x="670" y="118" text-anchor="middle" font-size="10" fill="#555">Valhalla 등</text>
+  <text x="670" y="140" text-anchor="middle" font-size="10" fill="#555">경로 재계산 +</text>
+  <text x="670" y="156" text-anchor="middle" font-size="10" fill="#555">안내 문구 갱신</text>
+
+  <path d="M670 175 L670 230" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrowg)"/>
+
+  <!-- Vehicle position -->
+  <rect x="30" y="200" width="160" height="60" rx="8" fill="#e6f4ea" stroke="#34a853" stroke-width="1.5"/>
+  <text x="110" y="225" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">VehiclePosition</text>
+  <text x="110" y="244" text-anchor="middle" font-size="11" fill="#555">임시 셔틀 실제 위치</text>
+
+  <path d="M190 230 L560 240" stroke="#888" stroke-width="1.2" fill="none" marker-end="url(#arrowg)"/>
+
+  <!-- User app -->
+  <rect x="570" y="230" width="200" height="90" rx="10" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.5"/>
+  <text x="670" y="255" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">사용자 앱 / 지도</text>
+  <text x="670" y="278" text-anchor="middle" font-size="10" fill="#555">"경기장 행사로 임시 셔틀</text>
+  <text x="670" y="294" text-anchor="middle" font-size="10" fill="#555">운행 중" 안내 + 경로 갱신</text>
+
+  <!-- Fallback box -->
+  <rect x="200" y="350" width="400" height="70" rx="8" fill="#fff7f0" stroke="#e08a2e" stroke-width="1.5"/>
+  <text x="400" y="376" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">과도기 폴백</text>
+  <text x="400" y="398" text-anchor="middle" font-size="10" fill="#555">신규 필드 미지원 소비자용으로 구버전 CANCELED/ADDED도 함께 채움</text>
+
+  <defs>
+    <marker id="arrowg" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#888"/>
+    </marker>
+  </defs>
+</svg>

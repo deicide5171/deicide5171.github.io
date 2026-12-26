@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>"경기장 행사 있는 날은 버스 노선이 통째로 바뀌는데요" — GTFS-realtime이 '취소'를 넘어 '대체'를 표현하기 시작한 지금</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">"경기장 행사 있는 날은 버스 노선이 통째로 바뀌는데요" — GTFS-realtime이 '취소'를 넘어 '대체'를 표현하기 시작한 지금</div>
+<p style="font-size:14px; color:#999;">GIS</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — '경기장에 행사 있는 날은 버스 노선 자체가 바뀌는데 앱에서 실시간으로 반영해주세요'라는 요구는 기존 GTFS-realtime 모델로는 '그 버스가 결행됐다'는 것만 표현할 수 있었습니다. schedule_relationship에 NEW·REPLACEMENT가 추가되고 SPECIAL_EVENT 원인 코드가 논의되는 지금, 임시 노선 대체를 설계에 어떻게 반영해야 하는지 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 이야기인가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"오늘 경기장에서 콘서트가 있어서, 그 구간 버스가 정규 노선이 아니라 임시 셔틀로 바뀌어요. 앱에서 실시간으로 반영해주세요." 지자체나 교통공사와 협업해본 사람이라면 한 번쯤 받아봤을 요구입니다. 그런데 여기서 "실시간 반영"을 "지연 정보만 밀어주면 되겠지"로 좁혀 들으면 함정에 빠집니다. 지연은 <b>같은 노선이 늦게 온다</b>는 뜻이지만, 경기장 행사 구간의 임시 셔틀은 <b>다른 노선이 그 자리를 완전히 대신한다</b>는 뜻입니다. 둘은 전혀 다른 데이터 모델을 요구합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">GTFS-realtime의 핵심 필드인 schedule_relationship은 오랫동안 SCHEDULED·ADDED·CANCELED 세 값으로만 상태를 표현했습니다. 임시 셔틀처럼 "정규 트립을 완전히 다른 경로로 대체한다"는 상황은 이 모델에 없었습니다 — 그래서 실무에서는 정규 트립을 CANCELED로 던지고 임시 셔틀을 전혀 별개의 ADDED 트립으로 선언하는 식으로 우회해 왔습니다. 이 우회는 "같은 요구를 대신 처리하는 트립"이라는 연결 고리를 잃어버립니다. NEW·REPLACEMENT 값이 추가되고 SPECIAL_EVENT 원인 코드 제안이 커뮤니티 투표를 통과하면서, 이 "대체" 관계를 처음으로 표준 안에서 명시적으로 표현할 수 있게 됐습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">요구사항이 번역되는 지점</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"행사 있는 날 노선이 바뀌는 걸 실시간으로 반영해주세요"는 실제로 세 가지 질문으로 번역됩니다. 첫째, 이 변경이 지연인가 대체인가 — 사용자에게 보여줄 문구도 라우팅 계산도 완전히 다릅니다. 둘째, 원인을 사용자에게 설명할 수 있는가 — "버스가 안 와요"와 "오늘은 행사 때문에 임시 셔틀로 운행됩니다"는 신뢰도가 다릅니다. 셋째, 라우팅 엔진이 이 대체 관계를 경로 탐색에 반영하는가 — 이미 짜둔 환승 경로가 자동으로 갱신돼야 하는지는 서비스 성격에 따라 다릅니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2026-12-26-gtfs-realtime-trip-replacement-design-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">정적 GTFS(노선·정류장·시간표)는 변하지 않는 기준선입니다. 그 위에 GTFS-realtime 피드가 TripUpdate·VehiclePosition·Alert 세 메시지로 "지금 실제로는 어떻게 다른가"를 얹습니다. 임시 셔틀 상황에서는 정규 트립의 TripUpdate에 schedule_relationship: REPLACEMENT를 걸고, 그 트립을 대신하는 임시 트립을 NEW로 선언하면서 둘을 같은 계열로 묶을 수 있습니다. 동시에 Alert 메시지에 cause: SPECIAL_EVENT를 달아 "왜" 바뀌었는지를 함께 전달합니다. 핵심은 TripUpdate와 Alert가 <b>같은 사건을 가리키는 한 쌍</b>이라는 걸 소비하는 쪽(앱·라우팅 엔진)이 알아야 한다는 점입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">방식</th><th style="border:1px solid #ddd; padding:8px;">장점</th><th style="border:1px solid #ddd; padding:8px;">단점 / 위험</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">기존 우회(CANCELED+별개 ADDED)</td><td style="border:1px solid #ddd; padding:8px;">구버전 소비자와도 호환</td><td style="border:1px solid #ddd; padding:8px;">연결 고리가 사라져 UX에서 설명 불가</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">REPLACEMENT·NEW 도입</td><td style="border:1px solid #ddd; padding:8px;">"왜, 무엇으로 바뀌었는지" 설명 가능</td><td style="border:1px solid #ddd; padding:8px;">소비 측이 신규 필드를 지원해야 효과가 남</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">Alert만 강화(SPECIAL_EVENT)</td><td style="border:1px solid #ddd; padding:8px;">구현 비용 최소</td><td style="border:1px solid #ddd; padding:8px;">경로 재계산 자동화는 여전히 못 함</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">전면 재설계</td><td style="border:1px solid #ddd; padding:8px;">가장 완전한 사용자 경험</td><td style="border:1px solid #ddd; padding:8px;">피드·엔진 양쪽을 다 바꿔야 함</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">소규모 지자체라면 Alert 강화만으로도 체감 개선이 큽니다. 자체 앱에서 환승 경로까지 책임지는 서비스라면 REPLACEMENT·NEW 도입과 라우팅 엔진 연동까지 가야 합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 프로젝트 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 지금 쓰는 피드 생성 도구가 REPLACEMENT·NEW·SPECIAL_EVENT를 지원하는지 확인합니다. 2) 소비 측 라우팅 엔진(OTP·Valhalla 등) 버전이 신규 값을 해석하는지 테스트 피드로 검증합니다. 3) Alert의 원인 코드 확장부터 먼저 적용합니다. 4) TripUpdate의 대체 관계 표현은 영향이 큰 노선부터 파일럿으로 적용하고 end-to-end로 검증합니다. 5) 피드와 엔진 중 하나만 먼저 올라간 과도기의 폴백 동작을 미리 정의합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — 피드 생성 측과 라우팅 엔진 소비 측의 업그레이드 시점이 어긋나는 과도기가 반드시 생깁니다. 신규 필드가 무시될 때도 최소한 "정규 트립 결행"만큼은 보이도록 구버전 값을 함께 채우세요.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#03c75a;">#GTFS #대중교통 #실시간라우팅 #OpenTripPlanner #서비스알림</p>
+
+</body>
+</html>
