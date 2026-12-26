@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#1a1a1a">JUnit 6 마이그레이션 영향 범위 구조도</text>
+
+  <!-- Unified version -->
+  <rect x="300" y="55" width="200" height="50" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.5"/>
+  <text x="400" y="78" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a1a">JUnit 6.x (통일 버전)</text>
+  <text x="400" y="95" text-anchor="middle" font-size="10" fill="#555">Platform + Jupiter + Vintage</text>
+
+  <path d="M350 105 L160 150" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrowg)"/>
+  <path d="M400 105 L400 150" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrowg)"/>
+  <path d="M450 105 L640 150" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrowg)"/>
+
+  <!-- Jupiter -->
+  <rect x="50" y="155" width="220" height="90" rx="10" fill="#e6f4ea" stroke="#34a853" stroke-width="1.5"/>
+  <text x="160" y="180" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a1a">Jupiter (JUnit 5 스타일)</text>
+  <text x="160" y="202" text-anchor="middle" font-size="10" fill="#1b5e20">Java 17 기준선</text>
+  <text x="160" y="220" text-anchor="middle" font-size="10" fill="#1b5e20">API 호환 유지 → 대체로 그대로 동작</text>
+
+  <!-- CSV -->
+  <rect x="290" y="155" width="220" height="90" rx="10" fill="#fef3e0" stroke="#f9a825" stroke-width="1.5"/>
+  <text x="400" y="180" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a1a">@CsvSource 파서</text>
+  <text x="400" y="202" text-anchor="middle" font-size="10" fill="#b7791f">FastCSV로 내부 교체</text>
+  <text x="400" y="220" text-anchor="middle" font-size="10" fill="#b7791f">시그니처는 그대로 → 조용히 다르게 해석될 위험</text>
+
+  <!-- Vintage -->
+  <rect x="530" y="155" width="220" height="90" rx="10" fill="#fce8e6" stroke="#d93025" stroke-width="1.5"/>
+  <text x="640" y="180" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a1a">Vintage (JUnit 4 호환)</text>
+  <text x="640" y="202" text-anchor="middle" font-size="10" fill="#b00020">공식 폐기 경로 지정</text>
+  <text x="640" y="220" text-anchor="middle" font-size="10" fill="#b00020">@RunWith 테스트는 탈출 시한 생김</text>
+
+  <path d="M160 245 L160 290" stroke="#888" stroke-width="1.2" fill="none" marker-end="url(#arrowg)"/>
+  <path d="M400 245 L400 290" stroke="#888" stroke-width="1.2" fill="none" marker-end="url(#arrowg)"/>
+  <path d="M640 245 L640 290" stroke="#888" stroke-width="1.2" fill="none" marker-end="url(#arrowg)"/>
+
+  <!-- Verification -->
+  <rect x="50" y="295" width="220" height="60" rx="8" fill="#f1f3f4" stroke="#999" stroke-width="1.2"/>
+  <text x="160" y="318" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">그대로 CI 통과</text>
+  <text x="160" y="338" text-anchor="middle" font-size="10" fill="#555">검증 불필요</text>
+
+  <rect x="290" y="295" width="220" height="60" rx="8" fill="#f1f3f4" stroke="#999" stroke-width="1.2"/>
+  <text x="400" y="318" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">복잡한 값만 추려</text>
+  <text x="400" y="338" text-anchor="middle" font-size="10" fill="#555">전후 결과 직접 비교</text>
+
+  <rect x="530" y="295" width="220" height="60" rx="8" fill="#f1f3f4" stroke="#999" stroke-width="1.2"/>
+  <text x="640" y="318" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">Jupiter 전환 백로그화</text>
+  <text x="640" y="338" text-anchor="middle" font-size="10" fill="#555">또는 OpenRewrite 자동화</text>
+
+  <rect x="150" y="380" width="500" height="55" rx="8" fill="#fff7f0" stroke="#e08a2e" stroke-width="1.5"/>
+  <text x="400" y="413" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">"전체 통과"라는 단일 CI 신호로는 세 축을 구분 못 함</text>
+
+  <defs>
+    <marker id="arrowg" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#888"/>
+    </marker>
+  </defs>
+</svg>
