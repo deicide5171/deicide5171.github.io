@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#1a1a1a">Claude Fable 안전장치 기반 모델 대체 구조도</text>
+
+  <!-- App -->
+  <rect x="30" y="170" width="150" height="70" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.5"/>
+  <text x="105" y="200" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a1a">애플리케이션</text>
+  <text x="105" y="220" text-anchor="middle" font-size="11" fill="#555">model: claude-fable-5-2</text>
+
+  <path d="M180 205 L250 205" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrowg)"/>
+
+  <!-- Safety classifier -->
+  <rect x="260" y="130" width="200" height="150" rx="10" fill="#fef3e0" stroke="#f9a825" stroke-width="2"/>
+  <text x="360" y="155" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a1a">안전 분류 레이어</text>
+  <text x="360" y="178" text-anchor="middle" font-size="11" fill="#555">요청 내용 검사</text>
+  <text x="360" y="198" text-anchor="middle" font-size="11" fill="#555">보안·화학·생물·증류</text>
+  <text x="360" y="218" text-anchor="middle" font-size="11" fill="#555">카테고리 판정</text>
+  <text x="360" y="248" text-anchor="middle" font-size="10" font-weight="bold" fill="#b7791f">세션 중 5% 미만에서 작동</text>
+
+  <path d="M460 170 L540 120" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrowg)"/>
+  <text x="500" y="110" text-anchor="middle" font-size="10" fill="#555">정상 요청</text>
+  <path d="M460 230 L540 280" stroke="#d93025" stroke-width="1.5" fill="none" marker-end="url(#arrowr)"/>
+  <text x="505" y="265" text-anchor="middle" font-size="10" fill="#d93025">민감 요청 감지</text>
+
+  <!-- Fable -->
+  <rect x="550" y="70" width="210" height="80" rx="10" fill="#e6f4ea" stroke="#34a853" stroke-width="1.5"/>
+  <text x="655" y="100" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a1a">Claude Fable 5.2</text>
+  <text x="655" y="122" text-anchor="middle" font-size="11" fill="#1b5e20">Mythos-class 모델이 응답</text>
+  <text x="655" y="140" text-anchor="middle" font-size="10" fill="#555">요청한 모델 그대로 처리</text>
+
+  <!-- Opus fallback -->
+  <rect x="550" y="250" width="210" height="80" rx="10" fill="#fce8e6" stroke="#d93025" stroke-width="1.5"/>
+  <text x="655" y="280" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a1a">Claude Opus 4.8</text>
+  <text x="655" y="302" text-anchor="middle" font-size="11" fill="#b00020">조용히 대신 응답 생성</text>
+  <text x="655" y="320" text-anchor="middle" font-size="10" fill="#555">response.model 값이 다름</text>
+
+  <path d="M655 150 L655 240" stroke="#ccc" stroke-width="1" stroke-dasharray="4,3" fill="none"/>
+
+  <!-- Log check -->
+  <rect x="300" y="350" width="400" height="70" rx="8" fill="#f1f3f4" stroke="#999" stroke-width="1.5"/>
+  <text x="500" y="378" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">애플리케이션의 모델 식별자 비교 로깅</text>
+  <text x="500" y="398" text-anchor="middle" font-size="11" fill="#555">요청 model ≠ response.model → 대체 발생 기록</text>
+
+  <path d="M655 330 L540 350" stroke="#888" stroke-width="1" fill="none" marker-end="url(#arrowg)"/>
+  <path d="M655 150 L560 350" stroke="#ccc" stroke-width="0.8" fill="none" stroke-dasharray="2,2"/>
+
+  <defs>
+    <marker id="arrowg" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#888"/>
+    </marker>
+    <marker id="arrowr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#d93025"/>
+    </marker>
+  </defs>
+</svg>
