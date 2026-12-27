@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="28" text-anchor="middle" font-size="17" font-weight="bold" fill="#1a1a1a">지리공간 에이전트와 참조 데이터 드리프트</text>
+
+  <!-- Query -->
+  <rect x="300" y="45" width="200" height="45" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.5"/>
+  <text x="400" y="72" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">사용자 질의</text>
+
+  <path d="M400 90 L400 120" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrowd)"/>
+
+  <!-- Orchestrator -->
+  <rect x="270" y="123" width="260" height="50" rx="10" fill="#ede7f6" stroke="#6a4caf" stroke-width="1.5"/>
+  <text x="400" y="153" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">Gemini 오케스트레이터 (GRA)</text>
+
+  <path d="M330 173 L190 210" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrowd)"/>
+  <path d="M470 173 L610 210" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrowd)"/>
+
+  <!-- Tools -->
+  <rect x="60" y="213" width="260" height="55" rx="10" fill="#e6f4ea" stroke="#34a853" stroke-width="1.5"/>
+  <text x="190" y="235" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">지리공간 파운데이션 모델</text>
+  <text x="190" y="253" text-anchor="middle" font-size="10" fill="#1b5e20">+ 분석 도구</text>
+
+  <!-- Reference catalog -->
+  <rect x="480" y="213" width="260" height="55" rx="10" fill="#fef3e0" stroke="#f9a825" stroke-width="1.5"/>
+  <text x="610" y="232" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">참조 데이터 카탈로그</text>
+  <text x="610" y="250" text-anchor="middle" font-size="9" fill="#b7791f">위성 아카이브·경계·토지피복</text>
+
+  <path d="M190 268 L190 300" stroke="#888" stroke-width="1.2" fill="none" marker-end="url(#arrowd)"/>
+  <path d="M610 268 L610 300" stroke="#888" stroke-width="1.2" fill="none" marker-end="url(#arrowd)"/>
+
+  <!-- Answer -->
+  <rect x="60" y="303" width="260" height="55" rx="8" fill="#f1f3f4" stroke="#999" stroke-width="1.2"/>
+  <text x="190" y="325" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">답변 + 출처 버전 메타데이터</text>
+  <text x="190" y="343" text-anchor="middle" font-size="10" fill="#555">as_of 타임스탬프 기록</text>
+
+  <!-- Drift -->
+  <rect x="480" y="303" width="260" height="55" rx="8" fill="#fce8e6" stroke="#d93025" stroke-width="1.2"/>
+  <text x="610" y="325" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">재처리 / 경계 개정 발생</text>
+  <text x="610" y="343" text-anchor="middle" font-size="10" fill="#b00020">그라운드 트루스가 조용히 변경</text>
+
+  <path d="M250 358 L550 358" stroke="#888" stroke-width="1.2" fill="none"/>
+  <path d="M400 358 L400 390" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrowd)"/>
+
+  <rect x="200" y="393" width="400" height="45" rx="8" fill="#fff7f0" stroke="#e08a2e" stroke-width="1.5"/>
+  <text x="400" y="420" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">재검증 배치 → 괴리 감지 → 캐시 답변 플래그</text>
+
+  <defs>
+    <marker id="arrowd" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#888"/>
+    </marker>
+  </defs>
+</svg>
