@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="28" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">API Portal 트래픽 기반 발견과 스펙 레지스트리의 역할 분담</text>
+
+  <!-- Traffic -->
+  <rect x="60" y="48" width="300" height="48" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.5"/>
+  <text x="210" y="77" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">실제 트래픽 (Gateway / ALB / CloudFront)</text>
+
+  <path d="M210 96 L210 125" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrowe)"/>
+
+  <!-- API Portal -->
+  <rect x="60" y="128" width="300" height="55" rx="10" fill="#ede7f6" stroke="#6a4caf" stroke-width="1.5"/>
+  <text x="210" y="150" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">API Portal 자동 발견</text>
+  <text x="210" y="168" text-anchor="middle" font-size="9" fill="#4a3b78">에이전트·로그 전달 불필요, 수동적 관찰</text>
+
+  <path d="M130 183 L130 215" stroke="#888" stroke-width="1.2" fill="none" marker-end="url(#arrowe)"/>
+  <path d="M210 183 L210 215" stroke="#888" stroke-width="1.2" fill="none" marker-end="url(#arrowe)"/>
+  <path d="M290 183 L290 215" stroke="#888" stroke-width="1.2" fill="none" marker-end="url(#arrowe)"/>
+
+  <rect x="60" y="218" width="90" height="45" rx="6" fill="#fef3e0" stroke="#f9a825" stroke-width="1.2"/>
+  <text x="105" y="243" text-anchor="middle" font-size="10" font-weight="bold" fill="#1a1a1a">섀도우</text>
+
+  <rect x="165" y="218" width="90" height="45" rx="6" fill="#fce8e6" stroke="#d93025" stroke-width="1.2"/>
+  <text x="210" y="243" text-anchor="middle" font-size="10" font-weight="bold" fill="#1a1a1a">좀비</text>
+
+  <rect x="270" y="218" width="90" height="45" rx="6" fill="#e6f4ea" stroke="#34a853" stroke-width="1.2"/>
+  <text x="315" y="236" text-anchor="middle" font-size="9" font-weight="bold" fill="#1a1a1a">관리됨</text>
+  <text x="315" y="250" text-anchor="middle" font-size="8" fill="#1b5e20">+보안점수</text>
+
+  <!-- Registry -->
+  <rect x="440" y="48" width="300" height="48" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.5"/>
+  <text x="590" y="77" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">설계 시점 OpenAPI 스펙 레지스트리</text>
+
+  <path d="M590 96 L590 215" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrowe)"/>
+
+  <rect x="440" y="218" width="300" height="80" rx="10" fill="#f1f3f4" stroke="#999" stroke-width="1.2"/>
+  <text x="590" y="240" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">트래픽 발견의 사각지대 보완</text>
+  <text x="590" y="258" text-anchor="middle" font-size="9" fill="#555">HTTP · WebSocket API</text>
+  <text x="590" y="274" text-anchor="middle" font-size="9" fill="#555">저빈도 배치 API, 외부 문서화</text>
+  <text x="590" y="290" text-anchor="middle" font-size="9" fill="#555">(의도 기록 — 등록 안 되면 안 보임)</text>
+
+  <path d="M300 263 L300 320" stroke="#888" stroke-width="1" fill="none"/>
+  <path d="M300 320 L540 320" stroke="#888" stroke-width="1" fill="none"/>
+  <path d="M540 298 L540 320" stroke="#888" stroke-width="1" fill="none"/>
+  <path d="M420 320 L420 355" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#arrowe)"/>
+
+  <rect x="160" y="358" width="520" height="55" rx="8" fill="#fff7f0" stroke="#e08a2e" stroke-width="1.5"/>
+  <text x="420" y="382" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">완전한 인벤토리 = 트래픽 발견 + 레지스트리</text>
+  <text x="420" y="400" text-anchor="middle" font-size="10" fill="#8a5a1a">둘 다 "모르는 걸 모른다"는 약점을 각자 다른 지점에서 가진다</text>
+
+  <defs>
+    <marker id="arrowe" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#888"/>
+    </marker>
+  </defs>
+</svg>
