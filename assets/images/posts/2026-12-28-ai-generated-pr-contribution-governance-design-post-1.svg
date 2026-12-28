@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="28" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">AI 생성 PR 거버넌스 파이프라인</text>
+
+  <rect x="300" y="46" width="200" height="44" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.5"/>
+  <text x="400" y="73" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">기여자 (사람 또는 에이전트)</text>
+
+  <path d="M400 90 L400 115" stroke="#888" stroke-width="1.4" fill="none" marker-end="url(#arrowe)"/>
+
+  <rect x="260" y="118" width="280" height="46" rx="8" fill="#fce8e6" stroke="#d93025" stroke-width="1.4"/>
+  <text x="400" y="140" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">사전승인 게이트</text>
+  <text x="400" y="156" text-anchor="middle" font-size="8.5" fill="#8a2a22">승인 이슈만 · 기여자당 PR 수 제한</text>
+
+  <path d="M400 164 L400 189" stroke="#888" stroke-width="1.4" fill="none" marker-end="url(#arrowe)"/>
+
+  <rect x="240" y="192" width="320" height="46" rx="8" fill="#fef3e0" stroke="#f9a825" stroke-width="1.4"/>
+  <text x="400" y="214" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">PR 오픈 + 공개 라벨 의무화</text>
+  <text x="400" y="230" text-anchor="middle" font-size="8.5" fill="#8a5a0a">AI-assisted 여부 표기</text>
+
+  <path d="M400 238 L400 263" stroke="#888" stroke-width="1.4" fill="none" marker-end="url(#arrowe)"/>
+
+  <rect x="220" y="266" width="360" height="50" rx="8" fill="#ede7f6" stroke="#6a4caf" stroke-width="1.4"/>
+  <text x="400" y="288" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">CI 자동 게이트</text>
+  <text x="400" y="304" text-anchor="middle" font-size="8.5" fill="#4a3b78">diff 크기 제한 · 재현 가능 테스트 증거 · 라벨 검증</text>
+
+  <path d="M400 316 L400 341" stroke="#888" stroke-width="1.4" fill="none" marker-end="url(#arrowe)"/>
+  <text x="440" y="332" font-size="8" fill="#555">게이트 통과분만 전달</text>
+
+  <rect x="260" y="344" width="280" height="46" rx="8" fill="#e6f4ea" stroke="#34a853" stroke-width="1.4"/>
+  <text x="400" y="366" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">사람 리뷰어 큐</text>
+  <text x="400" y="382" text-anchor="middle" font-size="8.5" fill="#1b5e20">실제 코드 리뷰, 직접 참여 요구</text>
+
+  <path d="M400 390 L400 410" stroke="#888" stroke-width="1.4" fill="none" marker-end="url(#arrowe)"/>
+
+  <rect x="300" y="413" width="200" height="30" rx="6" fill="#f1f3f4" stroke="#999" stroke-width="1.1"/>
+  <text x="400" y="433" text-anchor="middle" font-size="10" fill="#333">머지 / 반려</text>
+
+  <defs>
+    <marker id="arrowe" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#888"/>
+    </marker>
+  </defs>
+</svg>
