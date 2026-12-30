@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="28" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">인스턴스 세대 교체 결정이 걸쳐 있는 배포 파이프라인</text>
+
+  <rect x="30" y="52" width="160" height="46" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.5"/>
+  <text x="110" y="79" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">코드</text>
+
+  <path d="M190 75 L228 75" stroke="#888" stroke-width="1.3" fill="none" marker-end="url(#arrowe)"/>
+
+  <rect x="231" y="52" width="220" height="46" rx="8" fill="#fdeaea" stroke="#d93025" stroke-width="1.5"/>
+  <text x="341" y="72" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">CI: 컨테이너 이미지 빌드</text>
+  <text x="341" y="88" text-anchor="middle" font-size="9" fill="#8a2a22">아키텍처(arm64/x86) 고정 지점</text>
+
+  <path d="M341 98 L341 122" stroke="#888" stroke-width="1.3" fill="none" marker-end="url(#arrowe)"/>
+
+  <rect x="221" y="125" width="240" height="56" rx="8" fill="#fff4e0" stroke="#f9a825" stroke-width="1.8"/>
+  <text x="341" y="148" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">IaC: 런치 템플릿 / 노드 그룹</text>
+  <text x="341" y="164" text-anchor="middle" font-size="9" fill="#8a5a0a">인스턴스 타입 지정 지점</text>
+  <text x="341" y="177" text-anchor="middle" font-size="9" font-weight="bold" fill="#8a5a0a">← 오늘의 결정</text>
+
+  <path d="M341 181 L341 205" stroke="#888" stroke-width="1.3" fill="none" marker-end="url(#arrowe)"/>
+
+  <rect x="201" y="208" width="280" height="46" rx="8" fill="#e6f4ea" stroke="#34a853" stroke-width="1.5"/>
+  <text x="341" y="235" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">오토스케일링 그룹 / EKS 노드 그룹 — 실제 기동</text>
+
+  <path d="M341 254 L341 278" stroke="#888" stroke-width="1.3" fill="none" marker-end="url(#arrowe)"/>
+
+  <rect x="221" y="281" width="240" height="46" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.5"/>
+  <text x="341" y="308" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">운영 중인 워크로드</text>
+
+  <path d="M461 304 L560 304" stroke="#888" stroke-width="1.2" fill="none" marker-end="url(#arrowe)"/>
+
+  <rect x="563" y="270" width="190" height="70" rx="8" fill="#f1f3f4" stroke="#999" stroke-width="1.3"/>
+  <text x="658" y="292" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">모니터링</text>
+  <text x="658" y="308" text-anchor="middle" font-size="9" fill="#555">지연 · 처리량</text>
+  <text x="658" y="322" text-anchor="middle" font-size="9" fill="#555">비용 · 에러율</text>
+
+  <path d="M658 270 C 658 200, 460 160, 345 128" stroke="#aaa" stroke-width="1.1" fill="none" marker-end="url(#arrowdash)" stroke-dasharray="4,3"/>
+  <text x="560" y="180" text-anchor="middle" font-size="9" fill="#777">피드백 루프 — 건너뛰면 안 되는 구간</text>
+
+  <rect x="80" y="365" width="640" height="68" rx="8" fill="#fff7f0" stroke="#e08a2e" stroke-width="1.5"/>
+  <text x="400" y="388" text-anchor="middle" font-size="10" font-weight="bold" fill="#1a1a1a">"런치 템플릿 문자열만 바꾸면 된다"는 착각</text>
+  <text x="400" y="406" text-anchor="middle" font-size="9" fill="#8a5a1a">앞단(이미지 아키텍처)과 뒷단(모니터링 피드백)을 건너뛰면 캐파 부족·성능 저하를 운영 중에 발견한다</text>
+  <text x="400" y="421" text-anchor="middle" font-size="9" fill="#8a5a1a">비운영 환경 벤치마크 → 카나리 전환 → 롤백 경로 확보 순서로 진행할 것</text>
+
+  <defs>
+    <marker id="arrowe" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#888"/>
+    </marker>
+    <marker id="arrowdash" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#aaa"/>
+    </marker>
+  </defs>
+</svg>
