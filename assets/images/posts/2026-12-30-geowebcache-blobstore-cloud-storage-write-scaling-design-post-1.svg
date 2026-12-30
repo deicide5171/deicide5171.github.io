@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="sans-serif">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="400" y="28" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">GWC 타일 캐시 쓰기 경로와 블롭스토어 선택지</text>
+
+  <rect x="20" y="52" width="110" height="46" rx="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.5"/>
+  <text x="75" y="80" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">클라이언트</text>
+
+  <path d="M130 75 L168 75" stroke="#888" stroke-width="1.3" fill="none" marker-end="url(#arrowe)"/>
+
+  <rect x="171" y="52" width="140" height="46" rx="8" fill="#e6f4ea" stroke="#34a853" stroke-width="1.5"/>
+  <text x="241" y="74" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">GWC</text>
+  <text x="241" y="89" text-anchor="middle" font-size="9" fill="#1a6b36">캐시 적중? 확인</text>
+
+  <path d="M241 98 L241 118" stroke="#34a853" stroke-width="1.2" fill="none" marker-end="url(#arrowgreen)"/>
+  <text x="340" y="112" text-anchor="middle" font-size="9" fill="#1a6b36">적중 시 바로 반환 (GeoServer 미호출)</text>
+
+  <path d="M311 75 L349 75" stroke="#888" stroke-width="1.3" fill="none" marker-end="url(#arrowe)"/>
+  <text x="330" y="63" text-anchor="middle" font-size="8" fill="#888">미스 시</text>
+
+  <rect x="352" y="52" width="150" height="46" rx="8" fill="#fef3e0" stroke="#f9a825" stroke-width="1.5"/>
+  <text x="427" y="74" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">GeoServer WMS 렌더링</text>
+  <text x="427" y="89" text-anchor="middle" font-size="9" fill="#8a5a0a">PostGIS 등 조회</text>
+
+  <path d="M427 98 L427 125" stroke="#888" stroke-width="1.3" fill="none" marker-end="url(#arrowe)"/>
+
+  <rect x="290" y="128" width="275" height="50" rx="8" fill="#fdeaea" stroke="#d93025" stroke-width="1.8"/>
+  <text x="427" y="150" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">GWC가 블롭스토어에 타일 쓰기</text>
+  <text x="427" y="167" text-anchor="middle" font-size="9" fill="#8a2a22">오늘 다루는 선택 지점</text>
+
+  <path d="M427 178 L427 200" stroke="#888" stroke-width="1.3" fill="none" marker-end="url(#arrowe)"/>
+  <path d="M427 200 L170 225" stroke="#888" stroke-width="1.1" fill="none"/>
+  <path d="M427 200 L427 225" stroke="#888" stroke-width="1.1" fill="none"/>
+  <path d="M427 200 L680 225" stroke="#888" stroke-width="1.1" fill="none"/>
+
+  <!-- option 1: filesystem -->
+  <rect x="40" y="228" width="220" height="90" rx="8" fill="#f1f3f4" stroke="#999" stroke-width="1.3"/>
+  <text x="150" y="250" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">로컬 파일시스템</text>
+  <text x="150" y="268" text-anchor="middle" font-size="9" fill="#555">설정 간단, 지연 낮음</text>
+  <text x="150" y="284" text-anchor="middle" font-size="9" fill="#8a2a22">인스턴스 수평 확장 불가</text>
+  <text x="150" y="300" text-anchor="middle" font-size="9" fill="#8a2a22">(캐시가 인스턴스마다 따로)</text>
+
+  <!-- option 2: shared mount -->
+  <rect x="317" y="228" width="220" height="90" rx="8" fill="#fdeaea" stroke="#d93025" stroke-width="1.3"/>
+  <text x="427" y="250" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">공유 마운트 (NFS/EFS)</text>
+  <text x="427" y="268" text-anchor="middle" font-size="9" fill="#8a2a22">여러 인스턴스가 캐시 공유</text>
+  <text x="427" y="284" text-anchor="middle" font-size="9" fill="#8a2a22">대량 쓰기 시 락 경합</text>
+  <text x="427" y="300" text-anchor="middle" font-size="9" font-weight="bold" fill="#8a2a22">→ 조용히 느려짐</text>
+
+  <!-- option 3: cloud blobstore -->
+  <rect x="560" y="228" width="200" height="90" rx="8" fill="#e6f4ea" stroke="#34a853" stroke-width="1.5"/>
+  <text x="660" y="250" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1a1a">S3 / GCS / Azure</text>
+  <text x="660" y="268" text-anchor="middle" font-size="9" fill="#1a6b36">타일=독립 객체, 쓰기 병렬화</text>
+  <text x="660" y="284" text-anchor="middle" font-size="9" fill="#1a6b36">완전 시딩 레이어 정적 서빙</text>
+  <text x="660" y="300" text-anchor="middle" font-size="9" fill="#8a5a0a">단, 요청당 비용·왕복 지연</text>
+
+  <rect x="150" y="345" width="500" height="68" rx="8" fill="#fff7f0" stroke="#e08a2e" stroke-width="1.5"/>
+  <text x="400" y="368" text-anchor="middle" font-size="10" font-weight="bold" fill="#1a1a1a">병목은 "읽기"가 아니라 "쓰기"에서 먼저 온다</text>
+  <text x="400" y="386" text-anchor="middle" font-size="9" fill="#8a5a1a">재시딩·대량 캐시 무효화 시 동시 쓰기가 폭증 — CPU/메모리는 멀쩡해도 응답만 늘어짐</text>
+  <text x="400" y="402" text-anchor="middle" font-size="9" fill="#8a5a1a">완전 시딩된 레이어는 블롭스토어에서 정적으로 바로 서빙해 GWC·GeoServer를 우회시킬 것</text>
+
+  <defs>
+    <marker id="arrowe" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#888"/>
+    </marker>
+    <marker id="arrowgreen" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#34a853"/>
+    </marker>
+  </defs>
+</svg>
