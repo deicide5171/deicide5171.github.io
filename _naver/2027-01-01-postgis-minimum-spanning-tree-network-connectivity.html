@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>끊어진 도로망 조각을 자동으로 찾아주세요 — PostGIS 3.7 ST_MinimumSpanningTree로 공간 연결성 검증하기</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">끊어진 도로망 조각을 자동으로 찾아주세요 — PostGIS 3.7 ST_MinimumSpanningTree로 공간 연결성 검증하기</div>
+<p style="font-size:14px; color:#999;">GIS</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — "수입한 도로·상하수관 네트워크가 실제로 다 연결돼 있는지 검증해주세요"라는 요구는 단순 공간 조인으로는 풀리지 않습니다. 2026년 10월 GA된 PostGIS 3.7의 ST_MinimumSpanningTree가 이 연결성 검증을 SQL 윈도우 함수 한 줄로 어떻게 바꾸는지, DBSCAN·버퍼 기반 접근과 무엇이 다른지 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 이야기인가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">2026년 10월 29일 PostGIS 3.7.0이 PostgreSQL 19, GEOS 3.15.0과 짝을 맞춰 정식 출시됐습니다. 이 릴리스는 이미 이 블로그에서 두 번 다뤘습니다 — 행정구역 경계를 갭 없이 단순화하는 ST_CoverageSimplify, 그리고 핵심 배포판에서 분리된 Tiger Geocoder. 하지만 GEOS 3.15가 들여온 기능 중 조용히 묻힌 것이 하나 더 있습니다. <b>ST_MinimumSpanningTree</b> — 입력된 지오메트리 집합에 최소 신장 트리(Minimum Spanning Tree) 알고리즘을 적용해, 서로 연결된 조각들을 트리 ID로 묶어주는 윈도우 함수입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">왜 이게 빌더에게 중요할까요. GIS 프로젝트에서 "외부에서 받은 네트워크 데이터(도로, 상하수관, 전력선)를 우리 시스템에 넣어주세요"라는 요구는 거의 항상 숨은 전제를 하나 깔고 있습니다 — <b>그 네트워크가 실제로 하나로 연결돼 있다는 전제.</b> 현실은 다릅니다. 측량 오차, 좌표계 변환 과정의 반올림, 서로 다른 출처 데이터를 병합하는 과정에서 선분 끝점이 1mm만 어긋나도 토폴로지 엔진은 그걸 "연결 안 됨"으로 봅니다. 이 틈을 사람이 QGIS로 하나하나 찾아다니는 건 수천 개 선분 규모에서는 현실적인 방법이 아닙니다. 지금까지는 이 연결성 검증을 위해 pgRouting을 따로 설치하거나, 직접 그래프를 메모리에 올려 Union-Find를 짜야 했습니다. ST_MinimumSpanningTree는 이 작업을 PostGIS 안에서 SQL 한 줄로 끝냅니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">요구사항이 번역되는 지점</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"네트워크 데이터 가져왔는데, 빠진 연결이 있는지 확인해주세요"라는 말은 실제로 세 갈래 질문으로 번역됩니다. 첫째, "연결돼 있다"의 기준이 거리 기반인가 위상 기반인가 — 근처에 있으면 같은 그룹으로 볼지, 아니면 끝점이 정확히 맞닿아야만 연결로 볼지에 따라 쓸 함수가 달라집니다. 둘째, 끊어진 조각이 있다면 어디서 끊겼는지까지 알아야 하는가, 아니면 있다 없다만 알면 되는가 — 전자는 제외된 엣지까지 좌표로 뽑아야 합니다. 셋째, 이 검증을 적재 파이프라인의 어느 단계에 넣을 것인가입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2027-01-01-postgis-minimum-spanning-tree-network-connectivity-post-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">이 검증은 데이터 수입(import) 파이프라인에서 적재와 서비스 사이에 끼어드는 단계입니다. 상류에는 측량팀이나 외부 공급자가 넘긴 Shapefile·GeoJSON이 있고, 하류에는 이 네트워크를 실제로 쓰는 라우팅 엔진이나 GeoServer WFS 레이어가 있습니다. 연결성 검증을 건너뛰고 바로 서비스에 올리면, 라우팅 엔진이 "경로를 찾을 수 없음"을 반환하는 원인이 알고리즘 버그가 아니라 데이터 자체의 단절이었다는 걸 운영 중에야 알게 됩니다.</p>
+
+<pre style="background-color:#f4f4f4; padding:14px; font-size:14px; overflow-x:auto; line-height:1.6;">-- edges 테이블: id, geom(LineString)
+-- 연결된 선분들을 tree_id로 묶는다. tree_id = 0이면 고립/제외 엣지.
+SELECT id, geom,
+       ST_MinimumSpanningTree(geom) OVER (ORDER BY id) AS tree_id
+FROM edges;
+
+-- 고립된(연결 안 된) 엣지만 뽑아 좌표와 함께 확인
+SELECT id, geom
+FROM (
+  SELECT id, geom,
+         ST_MinimumSpanningTree(geom) OVER (ORDER BY id) AS tree_id
+  FROM edges
+) t
+WHERE tree_id = 0;</pre>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">tree_id가 1, 2, 3처럼 양수로 매겨진 엣지들은 같은 연결 그룹(트리)에 속합니다. 0은 그래프 어디에도 연결점을 공유하지 못해 트리에서 제외된 엣지입니다. 이 한 줄의 결과만으로 "네트워크 안에 몇 개의 분리된 섬이 있는가"와 "구체적으로 어느 선분이 문제인가"를 동시에 얻습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">방식</th><th style="border:1px solid #ddd; padding:8px;">장점</th><th style="border:1px solid #ddd; padding:8px;">단점 / 위험 지점</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">ST_ClusterDBSCAN (거리 기반)</td><td style="border:1px solid #ddd; padding:8px;">끝점 불일치에도 근접하면 묶음</td><td style="border:1px solid #ddd; padding:8px;">실제 단절을 놓칠 수 있음</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">ST_ClusterIntersecting</td><td style="border:1px solid #ddd; padding:8px;">설정값 없이 바로 그룹화</td><td style="border:1px solid #ddd; padding:8px;">제외 엣지를 특정할 수 없음</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">pgRouting 그래프 분석</td><td style="border:1px solid #ddd; padding:8px;">최단경로 등 확장 분석 가능</td><td style="border:1px solid #ddd; padding:8px;">별도 확장 설치·그래프 사전 구축 필요</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">ST_MinimumSpanningTree</td><td style="border:1px solid #ddd; padding:8px;">추가 설치 없이 제외 엣지까지 특정</td><td style="border:1px solid #ddd; padding:8px;">GEOS 3.15 이상 필수, 대규모 시 메모리 검증 필요</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">단순히 몇 덩어리로 나뉘어 있나만 알면 되는 빠른 QA라면 ST_ClusterIntersecting으로도 충분합니다. 하지만 어느 선분이 끊겨 있는지까지 좌표로 뽑아 수정 작업으로 연결해야 한다면 ST_MinimumSpanningTree가 유일하게 그 정보를 한 쿼리로 줍니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 프로젝트 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) PostGIS·GEOS 버전부터 확인합니다 — SELECT postgis_geos_version()으로 3.15.0 이상인지 확인합니다. 2) 작은 샘플로 먼저 돌려, 연결이 보장된 조각에서 tree_id=0이 안 나오는지, 일부러 끊은 테스트 케이스에서 검출되는지 확인합니다. 3) 전체 네트워크에 배치로 돌려 제외 엣지 목록을 QA 테이블에 저장합니다. 4) 이 검증을 수입 파이프라인의 정식 게이트로 넣어, 제외 엣지 수가 기준치를 넘으면 서비스 반영을 자동으로 막습니다. 5) 대규모 데이터에서는 실행 계획과 메모리 사용량을 먼저 측정하고, 필요하면 지역 단위로 나눠 처리합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — ST_ClusterDBSCAN과 ST_MinimumSpanningTree는 서로 대체재가 아닙니다. 전자는 "가까운가"를, 후자는 "실제로 연결됐는가"를 묻습니다. 네트워크 단절 탐지처럼 정확히 맞닿아야 연결로 치는 문제에 거리 기반 클러스터링을 쓰면 실제 단절을 놓칠 수 있습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#03c75a;">#PostGIS #ST_MinimumSpanningTree #공간데이터품질 #네트워크분석 #GEOS315</p>
+
+</body>
+</html>
