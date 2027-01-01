@@ -1,0 +1,52 @@
+<svg viewBox="0 0 800 450" width="800" height="450" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+  <rect width="800" height="450" fill="#fafafa"/>
+  <text x="400" y="32" text-anchor="middle" font-size="19" font-weight="bold" fill="#222">DPoP가 토큰 재전송을 막는 두 지점</text>
+
+  <!-- Client -->
+  <rect x="30" y="90" width="150" height="70" rx="8" fill="#e8f0fe" stroke="#4a6fa5" stroke-width="1.5"/>
+  <text x="105" y="118" text-anchor="middle" font-size="13" fill="#1a3c6e">클라이언트</text>
+  <text x="105" y="136" text-anchor="middle" font-size="12" fill="#1a3c6e">(개인키 보유)</text>
+
+  <!-- Auth server -->
+  <rect x="320" y="50" width="160" height="60" rx="8" fill="#f3eafc" stroke="#7b3fb0" stroke-width="1.5"/>
+  <text x="400" y="75" text-anchor="middle" font-size="13" fill="#4a2070">인가 서버</text>
+  <text x="400" y="93" text-anchor="middle" font-size="12" fill="#4a2070">cnf.jkt 바인딩</text>
+
+  <!-- Resource server -->
+  <rect x="320" y="150" width="160" height="70" rx="8" fill="#fef3e6" stroke="#c67a1e" stroke-width="2"/>
+  <text x="400" y="175" text-anchor="middle" font-size="13" fill="#7a4a10" font-weight="bold">리소스 서버</text>
+  <text x="400" y="193" text-anchor="middle" font-size="12" fill="#7a4a10">proof 서명·htm·htu·ath 검증</text>
+  <text x="400" y="209" text-anchor="middle" font-size="11" fill="#7a4a10">+ jti 재사용 캐시</text>
+
+  <!-- Attacker -->
+  <rect x="600" y="150" width="170" height="70" rx="8" fill="#fdeaea" stroke="#c0392b" stroke-width="1.5"/>
+  <text x="685" y="178" text-anchor="middle" font-size="13" fill="#7a2020">토큰을 탈취한 공격자</text>
+  <text x="685" y="198" text-anchor="middle" font-size="12" fill="#7a2020">(개인키 없음 → proof 불가)</text>
+
+  <!-- arrows -->
+  <line x1="180" y1="115" x2="320" y2="80" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="250" y="90" text-anchor="middle" font-size="11" fill="#333">① 공개키 지문 제시 → 토큰 발급</text>
+
+  <line x1="180" y1="145" x2="320" y2="180" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="250" y="170" text-anchor="middle" font-size="11" fill="#333">② 토큰 + proof(JWT) 헤더로 요청</text>
+
+  <line x1="600" y1="185" x2="480" y2="185" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowred)"/>
+  <text x="540" y="175" text-anchor="middle" font-size="11" fill="#c0392b">③ 탈취한 토큰만으로 요청 시도 → 거부</text>
+
+  <!-- bottom note -->
+  <rect x="30" y="260" width="740" height="150" rx="8" fill="#eef4ff" stroke="#4a6fa5" stroke-width="1.2"/>
+  <text x="50" y="288" font-size="13" fill="#1a3c6e" font-weight="bold">핵심 포인트</text>
+  <text x="50" y="312" font-size="13" fill="#333">· 일반 Bearer 토큰은 "가진 사람이 곧 자격"이지만, DPoP는 토큰에 박힌 공개키(cnf.jkt)와</text>
+  <text x="50" y="334" font-size="13" fill="#333">  매 요청의 proof 서명이 일치해야만 통과한다 — 개인키 없이는 탈취한 토큰이 무용지물이다.</text>
+  <text x="50" y="356" font-size="13" fill="#333">· proof 자체의 재전송(replay)은 DPoP 표준 바깥 문제이므로, jti를 짧은 TTL로 캐싱해</text>
+  <text x="50" y="378" font-size="13" fill="#333">  리소스 서버가 같은 proof의 재사용을 직접 막는 운영 계층을 별도로 둬야 한다.</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#555"/>
+    </marker>
+    <marker id="arrowred" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#c0392b"/>
+    </marker>
+  </defs>
+</svg>
