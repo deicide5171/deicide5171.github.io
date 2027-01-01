@@ -1,0 +1,51 @@
+<svg viewBox="0 0 800 450" width="800" height="450" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+  <rect width="800" height="450" fill="#fafafa"/>
+  <text x="400" y="32" text-anchor="middle" font-size="19" font-weight="bold" fill="#222">네트워크 연결성 검증이 끼어드는 자리</text>
+
+  <!-- Source -->
+  <rect x="30" y="80" width="150" height="60" rx="8" fill="#e8f0fe" stroke="#4a6fa5" stroke-width="1.5"/>
+  <text x="105" y="105" text-anchor="middle" font-size="13" fill="#1a3c6e">외부 공급자</text>
+  <text x="105" y="123" text-anchor="middle" font-size="12" fill="#1a3c6e">Shapefile / GeoJSON</text>
+
+  <!-- Import -->
+  <rect x="240" y="80" width="150" height="60" rx="8" fill="#eaf2fc" stroke="#4a6fa5" stroke-width="1.5"/>
+  <text x="315" y="105" text-anchor="middle" font-size="13" fill="#1a3c6e">적재 파이프라인</text>
+  <text x="315" y="123" text-anchor="middle" font-size="12" fill="#1a3c6e">edges 테이블 입수</text>
+
+  <!-- MST check (highlighted) -->
+  <rect x="450" y="70" width="170" height="80" rx="8" fill="#fef3e6" stroke="#c67a1e" stroke-width="2"/>
+  <text x="535" y="95" text-anchor="middle" font-size="13" fill="#7a4a10" font-weight="bold">ST_MinimumSpanningTree</text>
+  <text x="535" y="114" text-anchor="middle" font-size="12" fill="#7a4a10">연결성 검증 게이트</text>
+  <text x="535" y="132" text-anchor="middle" font-size="12" fill="#7a4a10">tree_id = 0 → 제외 엣지</text>
+
+  <!-- Service -->
+  <rect x="660" y="80" width="120" height="60" rx="8" fill="#eafaf0" stroke="#2f9e5c" stroke-width="1.5"/>
+  <text x="720" y="105" text-anchor="middle" font-size="13" fill="#1b5e34">라우팅 엔진 /</text>
+  <text x="720" y="123" text-anchor="middle" font-size="12" fill="#1b5e34">GeoServer WFS</text>
+
+  <!-- arrows -->
+  <line x1="180" y1="110" x2="240" y2="110" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="390" y1="110" x2="450" y2="110" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="620" y1="110" x2="660" y2="110" stroke="#2f9e5c" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="535" y="165" text-anchor="middle" font-size="11" fill="#c0392b">검증 실패 시 서비스 반영 중단</text>
+
+  <!-- blocked path -->
+  <rect x="450" y="200" width="170" height="55" rx="8" fill="#fdeaea" stroke="#c0392b" stroke-width="1.2"/>
+  <text x="535" y="222" text-anchor="middle" font-size="12" fill="#7a2020">제외 엣지 목록</text>
+  <text x="535" y="240" text-anchor="middle" font-size="12" fill="#7a2020">QA 테이블 저장 → 수정 요청</text>
+  <line x1="535" y1="150" x2="535" y2="200" stroke="#c0392b" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- bottom comparison -->
+  <rect x="30" y="290" width="740" height="130" rx="8" fill="#eef4ff" stroke="#4a6fa5" stroke-width="1.2"/>
+  <text x="50" y="316" font-size="13" fill="#1a3c6e" font-weight="bold">묻는 질문이 다르다</text>
+  <text x="50" y="340" font-size="13" fill="#333">· ST_ClusterDBSCAN — "이 지오메트리들이 서로 가까운가?" (거리 기준, 끝점 불일치 허용)</text>
+  <text x="50" y="362" font-size="13" fill="#333">· ST_MinimumSpanningTree — "이 지오메트리들이 실제로 연결돼 있는가?" (위상 기준, 정확히 맞닿아야 함)</text>
+  <text x="50" y="390" font-size="13" fill="#333">· 네트워크 단절 탐지처럼 "정확히 맞닿아야 연결"인 문제에는 거리 기반 클러스터링을 쓰면</text>
+  <text x="50" y="408" font-size="13" fill="#333">  실제 단절을 놓칠 수 있다 — 두 함수는 서로 대체재가 아니다.</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#555"/>
+    </marker>
+  </defs>
+</svg>

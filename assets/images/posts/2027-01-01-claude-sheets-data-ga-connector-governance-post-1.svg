@@ -1,0 +1,57 @@
+<svg viewBox="0 0 800 450" width="800" height="450" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+  <rect width="800" height="450" fill="#fafafa"/>
+  <text x="400" y="32" text-anchor="middle" font-size="19" font-weight="bold" fill="#222">Connected Sheets 새로고침이 거치는 권한 검사</text>
+
+  <!-- User -->
+  <rect x="30" y="80" width="130" height="60" rx="8" fill="#e8f0fe" stroke="#4a6fa5" stroke-width="1.5"/>
+  <text x="95" y="115" text-anchor="middle" font-size="14" fill="#1a3c6e">사용자</text>
+
+  <!-- Sheet -->
+  <rect x="220" y="80" width="150" height="60" rx="8" fill="#fef3e6" stroke="#c67a1e" stroke-width="1.5"/>
+  <text x="295" y="105" text-anchor="middle" font-size="13" fill="#7a4a10">Connected Sheet</text>
+  <text x="295" y="123" text-anchor="middle" font-size="12" fill="#7a4a10">새로고침 요청</text>
+
+  <!-- Org check -->
+  <rect x="430" y="40" width="160" height="55" rx="8" fill="#f3eafc" stroke="#7b3fb0" stroke-width="1.5"/>
+  <text x="510" y="62" text-anchor="middle" font-size="12" fill="#4a2070">조직 커넥터</text>
+  <text x="510" y="80" text-anchor="middle" font-size="12" fill="#4a2070">온오프 설정</text>
+
+  <!-- Role check -->
+  <rect x="430" y="110" width="160" height="55" rx="8" fill="#f3eafc" stroke="#7b3fb0" stroke-width="1.5"/>
+  <text x="510" y="132" text-anchor="middle" font-size="12" fill="#4a2070">역할별 커넥터·</text>
+  <text x="510" y="150" text-anchor="middle" font-size="12" fill="#4a2070">도구 허용 범위</text>
+
+  <!-- Connector API -->
+  <rect x="640" y="80" width="130" height="60" rx="8" fill="#eafaf0" stroke="#2f9e5c" stroke-width="1.5"/>
+  <text x="705" y="105" text-anchor="middle" font-size="13" fill="#1b5e34">커넥터 API</text>
+  <text x="705" y="123" text-anchor="middle" font-size="12" fill="#1b5e34">(Drive·CRM 등)</text>
+
+  <!-- arrows -->
+  <line x1="160" y1="110" x2="220" y2="110" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="370" y1="95" x2="430" y2="70" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="370" y1="125" x2="430" y2="138" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="590" y1="95" x2="640" y2="100" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="590" y1="138" x2="640" y2="120" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="400" y="50" text-anchor="middle" font-size="11" fill="#333">① 조직 설정 검사</text>
+  <text x="400" y="175" text-anchor="middle" font-size="11" fill="#333">② 역할 권한 검사</text>
+  <text x="615" y="75" text-anchor="middle" font-size="11" fill="#1b5e34">둘 다 통과해야 호출</text>
+
+  <!-- 15min propagation note -->
+  <rect x="430" y="195" width="340" height="50" rx="6" fill="#fff7f0" stroke="#d98a3d" stroke-width="1.2"/>
+  <text x="450" y="216" font-size="12" fill="#7a4a10">설정 변경 후 최대 15분 전파 지연 — 급하게 권한을</text>
+  <text x="450" y="234" font-size="12" fill="#7a4a10">회수해도 이 창 안에서는 이전 권한이 남을 수 있다</text>
+
+  <!-- bottom note -->
+  <rect x="30" y="270" width="740" height="150" rx="8" fill="#eef4ff" stroke="#4a6fa5" stroke-width="1.2"/>
+  <text x="50" y="298" font-size="13" fill="#1a3c6e" font-weight="bold">핵심 포인트</text>
+  <text x="50" y="322" font-size="13" fill="#333">· Connected Sheets는 탭을 만든 시점이 아니라 "새로고침을 누르는 시점"의 권한으로 매번</text>
+  <text x="50" y="344" font-size="13" fill="#333">  다시 커넥터를 호출한다 — 작성자와 열람자의 역할이 다르면 노출 범위도 달라질 수 있다.</text>
+  <text x="50" y="366" font-size="13" fill="#333">· 조직 기본값과 역할별 허용 중 "더 엄격한 쪽"이 항상 이기므로, 과다 노출을 막으려면</text>
+  <text x="50" y="388" font-size="13" fill="#333">  역할 설계를 먼저 촘촘히 해두는 쪽이, 조직 기본값을 잠그는 것보다 근본적인 대응이다.</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#555"/>
+    </marker>
+  </defs>
+</svg>

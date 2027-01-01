@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>탈취된 토큰으로도 API를 못 쓰게 해주세요 — Spring Security DPoP가 Bearer 토큰 재전송을 막는 자리</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">탈취된 토큰으로도 API를 못 쓰게 해주세요 — Spring Security DPoP가 Bearer 토큰 재전송을 막는 자리</div>
+<p style="font-size:14px; color:#999;">STACK</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — "로그에 토큰이 찍혀도, XSS로 탈취돼도 다른 곳에서는 못 쓰게 해주세요"는 Bearer 토큰 모델 자체로는 풀리지 않는 요구입니다. Spring Security의 OAuth2 리소스 서버 DPoP 지원이 어떻게 토큰을 발급받은 클라이언트 키에 묶어, 탈취만으로는 재사용을 막는지 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 이야기인가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">이 블로그는 토큰 설계를 여러 번 다뤘습니다. MCP 서버가 여러 개로 늘어날 때의 리소스 인디케이터 바인딩, 에이전트 열 개가 API 키 하나를 공유할 때의 Workload Authorization Grant. 이번 주제는 그 연장선이지만 질문이 하나 다릅니다 — <b>토큰이 유출됐다는 전제 위에서, 그 토큰이 다른 곳에서 재사용되는 것 자체를 막을 수 있는가.</b></p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">일반적인 Bearer 토큰은 "이 토큰을 가진 사람이 곧 정당한 호출자다"라는 가정으로 동작합니다. 로그에 토큰 값이 실수로 찍히거나, 프런트엔드 XSS로 로컬스토리지의 토큰이 빠져나가거나, 프록시 로그가 평문으로 남는 사고가 일어나면, 토큰을 손에 넣은 누구든 만료 전까지 그 토큰으로 API를 그대로 호출할 수 있습니다. 토큰 수명을 짧게 줄이는 것도, mTLS로 클라이언트 인증서를 강제하는 것도 각자 해법이지만 운영 복잡도가 큽니다. Spring Security의 OAuth2 리소스 서버가 지원하는 <b>DPoP(Demonstrating Proof-of-Possession)</b>는 제3의 선택지입니다 — 토큰 자체에 "이 키를 가진 클라이언트만 이 토큰을 쓸 수 있다"는 증명을 매 요청마다 덧붙이게 강제합니다. Spring Security 레퍼런스 문서의 dpop-tokens 페이지가 정식으로 이 흐름을 다루고 있고, 7.x 라인의 DSL에서 oauth2ResourceServer 설정에 dPoP(Customizer.withDefaults()) 한 줄을 추가하는 수준까지 통합이 진행됐습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">요구사항이 번역되는 지점</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"토큰이 새어 나가도 남이 못 쓰게 해주세요"는 실제로 세 가지 설계 결정으로 쪼개집니다. 첫째, 클라이언트가 키 쌍을 만들고 관리할 수 있는 환경인가 — 브라우저 SPA, 모바일 앱, 서버 간 호출마다 키 저장·서명 환경이 다르므로 전면 도입 여부를 클라이언트 유형별로 따로 판단해야 합니다. 둘째, 기존 Bearer 검증 로직과 어떻게 공존시킬 것인가 — 전체를 한 번에 전환하면 레거시 클라이언트가 즉시 깨지므로 점진적 전환 경로가 필요합니다. 셋째, 증명 위조·재전송을 막는 보조 장치(jti 캐시, 시계 오차 허용 범위)를 어디에 둘 것인가입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2027-01-01-spring-security-dpop-token-theft-mitigation-post-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">일반 OAuth2 흐름에서는 인가 서버가 액세스 토큰을 발급하고, 리소스 서버는 그 토큰의 서명과 만료만 확인하면 끝이었습니다. DPoP가 끼어드는 지점은 두 군데입니다. 첫째, 토큰 발급 시점에 클라이언트가 자신의 공개키 지문(jkt)을 같이 제시해 토큰의 cnf 클레임에 박아 넣습니다. 둘째, 실제 API 호출 시점에 클라이언트는 Authorization: DPoP 헤더와 별도로 DPoP: 증명 헤더를 추가로 보냅니다. 리소스 서버는 이 증명의 서명이 토큰에 박힌 공개키와 일치하는지, 증명 안의 htm(HTTP 메서드)·htu(요청 URI)가 지금 요청과 같은지, ath(액세스 토큰 해시)가 실제 보낸 토큰과 일치하는지를 모두 검증한 뒤에야 요청을 통과시킵니다.</p>
+
+<pre style="background-color:#f4f4f4; padding:14px; font-size:14px; overflow-x:auto; line-height:1.6;">@Bean
+SecurityFilterChain resourceServer(HttpSecurity http) throws Exception {
+    http
+        .authorizeHttpRequests(auth -&gt; auth.anyRequest().authenticated())
+        .oauth2ResourceServer(oauth2 -&gt; oauth2
+            .jwt(Customizer.withDefaults())
+            .dPoP(Customizer.withDefaults())   // DPoP 증명 검증 추가
+        );
+    return http.build();
+}</pre>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">이 구조에서 중요한 건 공격자가 토큰 값만 탈취해서는 아무것도 할 수 없다는 점입니다. 증명은 클라이언트의 개인키로만 만들 수 있고, 개인키는 탈취 경로(로그, 프록시, XSS)에 노출되지 않는 별도 저장소에 둘 수 있기 때문입니다. 토큰이 새어 나가도 그 토큰에 대응하는 개인키가 없으면 유효한 증명을 만들 수 없습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">방식</th><th style="border:1px solid #ddd; padding:8px;">막는 것</th><th style="border:1px solid #ddd; padding:8px;">언제 적합한가</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">일반 Bearer 토큰</td><td style="border:1px solid #ddd; padding:8px;">없음</td><td style="border:1px solid #ddd; padding:8px;">짧은 수명·낮은 위협 모델이면 충분</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">mTLS 클라이언트 인증서</td><td style="border:1px solid #ddd; padding:8px;">토큰 재전송</td><td style="border:1px solid #ddd; padding:8px;">이미 mTLS 인프라가 있는 내부 통신</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">짧은 수명 + 회전 탐지</td><td style="border:1px solid #ddd; padding:8px;">악용 창 축소</td><td style="border:1px solid #ddd; padding:8px;">저빈도 호출 환경</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">DPoP 키 바인딩</td><td style="border:1px solid #ddd; padding:8px;">토큰 재전송(키 없이는 무용)</td><td style="border:1px solid #ddd; padding:8px;">브라우저·모바일처럼 유출 경로가 다양한 환경</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">mTLS는 이미 서비스 메시로 상호 인증서 체계를 갖춘 조직이라면 자연스러운 선택이지만, 처음부터 인증서 인프라를 새로 짓는 건 배보다 배꼽이 큽니다. DPoP는 별도 PKI 없이 클라이언트가 임시 키 쌍만 생성하면 되므로, SPA나 모바일 앱처럼 인증서 배포가 어려운 클라이언트에 더 현실적입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 프로젝트 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 위협 모델부터 좁혀, 토큰 유출 경로가 가장 넓은 클라이언트(공개 웹 SPA)부터 우선순위를 매깁니다. 2) 리소스 서버에 DPoP와 Bearer 동시 수용 모드를 먼저 켜서 기존 클라이언트가 그대로 동작하는지 확인합니다. 3) 인가 서버 쪽에서 DPoP 지원 클라이언트에 한해 cnf.jkt 바인딩을 내려주도록 설정합니다. 4) proof의 jti 재사용을 짧은 TTL 캐시(Redis 등)로 막는 운영 계층을 추가합니다. 5) 우선순위가 높은 클라이언트부터 단계적으로 전환하고, Bearer 전용 호출은 로그로 추적해 전환 완료 시점을 판단합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — proof 재전송 방지(jti 캐시)는 DPoP 표준 바깥의 운영 계층입니다. 이걸 빠뜨리면 토큰 바인딩의 보안 이점이 반쪽으로 끝나고, 유효기간 안에서 같은 proof를 재전송하는 공격이 남습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#03c75a;">#SpringSecurity #DPoP #OAuth2 #토큰탈취방지 #리소스서버</p>
+
+</body>
+</html>
