@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>지도 내보내기 기능 하나가 SSRF 진입점이 된다 — GeoServer WPS 두 건의 CVE가 보여주는 프로세스 입력 신뢰 경계</title>
+</head>
+<body style="background-color:#ffffff; padding:20px;">
+<!--
+  ■ 네이버 블로그 게시 방법
+  1. 이 파일을 브라우저(크롬/사파리)로 연다.
+  2. 전체 선택(Cmd+A / Ctrl+A) 후 복사(Cmd+C / Ctrl+C).
+  3. 네이버 블로그 글쓰기 본문에 붙여넣기 — 인라인 스타일이 유지된 채 들어간다.
+  4. 맨 위 제목 줄은 잘라내서(Cmd+X) 네이버 '제목' 칸에 붙여넣는다.
+  5. 코드 블록은 붙여넣은 뒤 네이버 에디터의 '소스코드' 컴포넌트로 감싸면 더 깔끔하다.
+  6. 맨 아래 해시태그 줄은 네이버 태그 입력칸에 옮겨 쓰고 본문에서는 지운다.
+  ※ 이 주석은 화면에 보이지 않으며 복사되지 않는다.
+-->
+
+<div style="font-size:26px; font-weight:bold; color:#222; line-height:1.4;">지도 내보내기 기능 하나가 SSRF 진입점이 된다 — GeoServer WPS 두 건의 CVE가 보여주는 프로세스 입력 신뢰 경계</div>
+<p style="font-size:14px; color:#999;">GIS</p>
+
+<div style="background-color:#f0f7f4; border-left:4px solid #03c75a; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>한 줄 요약</b> — "이 레이어를 다른 WMS와 합성해서 이미지로 내보내 주세요"라는 평범한 요구가, 2026년 12월 공개된 GeoServer WPS의 SSRF·로컬 파일 읽기 취약점(CVE-2026-120701·120706) 두 건에서는 공격자가 서버 내부망으로 요청을 보내는 진입점이 됐습니다. 프로세스 실행 기능을 외부에 열 때 URL·경로 파라미터가 왜 별도의 신뢰 경계인지 정리했습니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">왜 지금 이 이야기인가</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">2026년 12월 8일을 전후해 GeoServer가 WPS(Web Processing Service) 확장에서 두 건의 취약점을 고쳤습니다. 하나는 wps-download 확장의 gs:DownloadMap·gs:DownloadAnimation 프로세스가 인증 없이 호출 가능했고, 호출자가 직접 지정한 원격 WMS 레이어의 Capabilities URL을 서버가 검증 없이 그대로 가져왔습니다(CVE-2026-120701, CVSS 7.5, SSRF). 다른 하나는 WPS Execute 요청에서 Inline VRT를 네이티브 GDAL로 넘기는 경로를 통해 SSRF와 로컬 파일 읽기가 동시에 가능했습니다(CVE-2026-120706). 두 건 모두 2.27.7·2.28.6·3.0.2에서 고쳐졌습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">이 블로그는 GeoServer 보안을 이미 여러 번 다뤘습니다 — 인증 우회로 이어지는 RCE 체인, JVM 레벨 CVE, 3.0 업그레이드 실전 함정. 이번 것은 결이 다릅니다. 앞선 사고들이 "인증·권한 경계가 뚫렸다"는 이야기였다면, 이번 것은 <b>정상적으로 인증을 통과한(혹은 애초에 인증이 필요 없는) 기능 자체가, 그 파라미터 하나 때문에 서버를 공격자의 프록시로 만들어 버린다</b>는 이야기입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">요구사항이 번역되는 지점</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">"지도를 이미지 파일로 내보내 주세요, 여러 레이어를 합성해서요"라는 기획 요구는 GeoServer의 WPS 프로세스 위에서 보통 세 가지 결정으로 번역됩니다. 첫째, 내보내기 결과에 다른 서버의 레이어를 끼워 넣어야 하는가 — gs:DownloadMap은 바로 이 요구를 처리하려고 호출자가 임의의 WMS Capabilities URL을 지정하게 설계됐습니다. 둘째, 이 프로세스를 누가 호출할 수 있어야 하는가 — WPS는 프로세스별 보안 제약을 걸 수 있지만, 기본 설정에서는 익명 호출이 열려 있는 경우가 많습니다. 셋째, 래스터 변환 과정에서 외부 포맷 파서를 그대로 노출하는가입니다. GDAL의 VRT는 원래 "다른 파일을 가리키는 가상 래스터"를 표현하는 포맷이라, 그 자체가 파일 경로·URL을 담는 그릇입니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">전체 시스템에서의 위치</div>
+
+<img src="https://deicide5171.github.io/assets/images/posts/2027-01-02-geoserver-wps-ssrf-capabilities-url-trust-boundary-post-1.svg" style="width:100%;">
+
+<p style="font-size:16px; color:#333; line-height:1.8;">일반적인 GeoServer 배포에서 WMS·WFS 서비스는 "클라이언트가 우리 데이터를 조회한다"는 단방향 흐름만 만듭니다. 하지만 WPS는 질적으로 다릅니다 — 프로세스가 실행되는 동안 GeoServer 자신이 또 다른 호출자가 되어 외부(혹은 내부망의 다른 서비스)로 요청을 보냅니다. gs:DownloadMap의 Capabilities URL, VRT의 소스 경로 같은 파라미터는 겉보기엔 평범한 요청 본문의 일부지만, 실제로는 "서버가 다음에 어디로 나갈지"를 결정하는 제어 평면 값입니다. 이 값이 클라우드 메타데이터 엔드포인트나 사설 IP 대역, 또는 file:// 스킴을 가리키면, 공격자는 GeoServer를 거쳐 원래는 외부에서 직접 닿을 수 없던 내부 자원에 접근하게 됩니다.</p>
+
+<pre style="background-color:#f4f4f4; padding:14px; font-size:14px; overflow-x:auto; line-height:1.6;">공격 시나리오 (개념 요약)
+클라이언트 -&gt; GeoServer WPS Execute
+  gs:DownloadMap(capabilitiesUrl = "http://169.254.169.254/latest/meta-data/...")
+                -&gt; (서버가 검증 없이 그대로 fetch)
+GeoServer -&gt; 클라우드 메타데이터 서비스 -&gt; 자격증명 응답 -&gt; 결과에 포함되어 반환</pre>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">이 구조를 보면 왜 "인증을 걸었으니 안전하다"가 충분한 답이 아닌지 드러납니다. 인증된 사용자든 아니든, 이 파라미터를 그대로 믿고 fetch하는 한 서버는 호출자가 지정한 어떤 주소로도 나갈 수 있는 오픈 프록시가 됩니다. 진짜 신뢰 경계는 "누가 호출했는가"가 아니라 "서버가 어디로 나가도 되는가"에 있습니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">선택의 트레이드오프</div>
+
+<table style="border-collapse:collapse; width:100%; font-size:15px;">
+<tr style="background-color:#f4f4f4;"><th style="border:1px solid #ddd; padding:8px;">대응</th><th style="border:1px solid #ddd; padding:8px;">막는 범위</th><th style="border:1px solid #ddd; padding:8px;">언제 적합한가</th></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">버전 패치만 적용</td><td style="border:1px solid #ddd; padding:8px;">알려진 두 CVE</td><td style="border:1px solid #ddd; padding:8px;">최소한의 필수 조치, 단독으로는 불충분</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">WPS 프로세스 보안으로 익명 차단</td><td style="border:1px solid #ddd; padding:8px;">인증 안 된 호출자 전체</td><td style="border:1px solid #ddd; padding:8px;">내부 인증 사용자만 쓰는 환경</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">URL 허용 목록(egress allowlist)</td><td style="border:1px solid #ddd; padding:8px;">내부망·메타데이터 접근</td><td style="border:1px solid #ddd; padding:8px;">외부 WMS 합성이 실제로 필요한 서비스</td></tr>
+<tr><td style="border:1px solid #ddd; padding:8px;">wps-download 확장 비활성화</td><td style="border:1px solid #ddd; padding:8px;">해당 기능 전체</td><td style="border:1px solid #ddd; padding:8px;">합성 내보내기 기능을 쓰지 않는 배포</td></tr>
+</table>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">버전 패치는 필수지만 끝이 아닙니다. "외부 레이어 합성" 기능 자체를 쓰지 않는 배포라면 확장을 꺼서 공격면을 없애는 쪽이 가장 확실합니다. 반면 실제로 파트너사 WMS를 합성해 내보내는 기능이 핵심이라면, 패치 이후에도 호출 가능한 URL을 사설 IP·루프백·클라우드 메타데이터 대역을 차단하는 egress allowlist로 한 번 더 좁혀야 합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="font-size:21px; font-weight:bold; color:#222; border-left:5px solid #03c75a; padding-left:12px;">실제 프로젝트 진행 순서</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">1) 운영 중인 GeoServer의 WPS 확장 목록과 버전을 먼저 확인합니다. 2) WPS 프로세스 보안 설정에서 익명 접근 허용 여부를 점검합니다. 3) 외부 URL·파일 경로를 파라미터로 받는 다른 WPS 프로세스가 있는지 전수 조사합니다. 4) egress 방화벽으로 사설 IP 대역·메타데이터 엔드포인트로의 아웃바운드 요청을 차단합니다. 5) 패치 이후에도 WPS 요청 로그에서 비정상적인 URL·IP 패턴을 모니터링하는 알림을 추가합니다.</p>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<div style="background-color:#fff7f0; border-left:4px solid #e08a2e; padding:14px 16px; font-size:16px; color:#333; line-height:1.7;">
+<b>주의</b> — 패치는 알려진 두 CVE만 막습니다. 같은 설계 패턴(호출자가 지정한 주소를 서버가 검증 없이 fetch)을 쓰는 다른 프로세스를 전수 점검하지 않으면, 같은 문제가 다른 이름의 CVE로 재발합니다.
+</div>
+
+<p style="font-size:16px; color:#333; line-height:1.8;">&nbsp;</p>
+
+<p style="font-size:16px; color:#03c75a;">#GeoServer #WPS #SSRF #GeoTools #보안경계</p>
+
+</body>
+</html>
